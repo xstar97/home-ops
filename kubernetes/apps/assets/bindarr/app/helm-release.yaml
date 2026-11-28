@@ -20,11 +20,6 @@ spec:
       group: assets
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-bindarr"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-bindarr"
     image:
       repository: ghcr.io/thenotoriousjeremy/bindarr
       pullPolicy: IfNotPresent
