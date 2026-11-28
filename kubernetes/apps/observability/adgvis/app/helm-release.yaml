@@ -20,11 +20,6 @@ spec:
       stopAll: false
     gatus:
       group: observability
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-adgvis"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-adgvis"
     image:
       repository: ghcr.io/m00grin/ph-intercept
       pullPolicy: IfNotPresent

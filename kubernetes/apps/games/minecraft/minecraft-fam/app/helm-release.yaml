@@ -20,12 +20,6 @@ spec:
       group: games-minecraft
     global:
       stopAll: true
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-minecraft-fam"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-minecraft-fam"
-
     service:
       main:
         enabled: true

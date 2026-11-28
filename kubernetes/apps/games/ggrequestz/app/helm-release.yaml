@@ -20,11 +20,6 @@ spec:
       stopAll: false
     gatus:
       group: games
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-ggrequestz"
-      rfs-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-ggrequestz"
     image:
       repository: ghcr.io/xtreemmak/ggrequestz
       pullPolicy: IfNotPresent

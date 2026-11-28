@@ -18,11 +18,6 @@ spec:
   values:
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-magicmirror"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-magicmirror"
     image:
       repository: karsten13/magicmirror
       pullPolicy: IfNotPresent

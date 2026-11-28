@@ -24,11 +24,6 @@ spec:
       repository: ghcr.io/xstar97/mc-stats
       pullPolicy: IfNotPresent
       tag: 3.3.1@sha256:342655b591da08ff44ad9df6bdb4352085773f99410f6b21e2b8eff62ab8ba17
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-minecraft-stats"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-minecraft-stats"
     securityContext:
       container:
         readOnlyRootFilesystem: false

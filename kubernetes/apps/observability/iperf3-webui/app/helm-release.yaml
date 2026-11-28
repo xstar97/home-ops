@@ -20,11 +20,6 @@ spec:
       group: observability
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-iperf3-webui"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-iperf3-webui"
     image:
       repository: ghcr.io/maddydev-glitch/iperf3-webui
       pullPolicy: IfNotPresent

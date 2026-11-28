@@ -20,12 +20,6 @@ spec:
       stopAll: true
     gatus:
       group: games-minecraft
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-minecraft-java"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-minecraft-java"
-
     mcStatsImage:
       repository: ghcr.io/xstar97/mc-stats
       pullPolicy: IfNotPresent

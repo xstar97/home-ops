@@ -20,11 +20,6 @@ spec:
       group: networking
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-apprise"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-apprise"
     image:
       repository: caronc/apprise
       pullPolicy: IfNotPresent

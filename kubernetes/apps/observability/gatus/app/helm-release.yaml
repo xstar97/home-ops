@@ -18,11 +18,6 @@ spec:
   values:
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-gatus"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-gatus"
     image:
       repository: ghcr.io/twin/gatus
       pullPolicy: IfNotPresent

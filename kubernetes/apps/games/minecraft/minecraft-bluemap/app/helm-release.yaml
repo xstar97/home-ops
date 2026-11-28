@@ -20,11 +20,6 @@ spec:
       group: games-minecraft
     global:
       stopAll: true
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-minecraft-bluemap"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-minecraft-bluemap"
     image:
       repository: ghcr.io/bluemap-minecraft/bluemap
       pullPolicy: IfNotPresent

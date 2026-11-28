@@ -20,11 +20,6 @@ spec:
       stopAll: false
     gatus:
       group: games
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pokesim"
-      rfs-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pokesim"
     image:
       repository: ghcr.io/afk-sapien/pokesim
       tag: 0.7.5@sha256:6dd072925d005e44a835ff384f3677c8cef28c908a7753d815858e9108d0ffe1

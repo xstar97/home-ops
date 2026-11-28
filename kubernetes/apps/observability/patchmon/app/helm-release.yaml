@@ -20,9 +20,6 @@ spec:
       group: monitoring
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-patchmon"
     image:
       repository: ghcr.io/patchmon/patchmon-server
       pullPolicy: IfNotPresent
