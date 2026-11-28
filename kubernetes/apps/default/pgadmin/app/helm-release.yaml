@@ -20,12 +20,6 @@ spec:
       group: tools
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pgadmin"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-pgadmin"
-
     workload:
       main:
         podSpec:

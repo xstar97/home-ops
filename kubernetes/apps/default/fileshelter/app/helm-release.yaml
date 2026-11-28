@@ -20,11 +20,6 @@ spec:
       group: tools
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-fileshelter"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-fileshelter"
     ingress:
       main:
         enabled: true

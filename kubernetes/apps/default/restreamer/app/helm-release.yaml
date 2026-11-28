@@ -20,11 +20,6 @@ spec:
       group: tools
     global:
       stopAll: true
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-restreamer"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-restreamer"
     image:
       repository: datarhei/restreamer
       pullPolicy: IfNotPresent
