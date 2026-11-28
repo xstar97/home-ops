@@ -22,11 +22,6 @@ spec:
       group: auth
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-authelia"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-authelia"
     workload:
       main:
         replicas: 1
