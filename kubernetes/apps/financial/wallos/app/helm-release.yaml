@@ -20,11 +20,6 @@ spec:
       group: financial
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-wallos"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-wallos"
     service:
       main:
         type: ClusterIP
