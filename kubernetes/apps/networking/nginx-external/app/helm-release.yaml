@@ -7,11 +7,6 @@ metadata:
   namespace: nginx-external
 spec:
   interval: 1h
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
   chart:
     spec:
       chart: ingress-nginx
@@ -20,16 +15,6 @@ spec:
         kind: HelmRepository
         name: ingress-nginx
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     gatus:
       group: core
