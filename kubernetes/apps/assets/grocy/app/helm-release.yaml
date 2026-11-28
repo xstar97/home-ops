@@ -20,11 +20,6 @@ spec:
       group: assets
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-grocy"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-grocy"
     image:
       repository: ghcr.io/trueforge-org/grocy
       tag: 4.7.1@sha256:5043cca8bc5af50e5c5477367eceada058de64eafb17fec923de5f2da0e1b03e
