@@ -203,16 +203,16 @@ spec:
 
             - Inventory:
 
-                - homepage:
-                    icon: /icons/homepage.svg
-                    href: https://homepage.${DOMAIN_2}
+                - bindarr:
+                    icon: /icons/bindarr.svg
+                    href: https://bindarr.${DOMAIN_2}
                     description: Trading Card Collection
                     widget:
                       type: customapi
-                      url: http://homepage-app-template.homepage.svc.cluster.local:3001/api/stats/networth
+                      url: http://bindarr-app-template.bindarr.svc.cluster.local:3001/api/stats/networth
                       refreshInterval: 60000
                       headers:
-                        Authorization: Bearer ${homepage_HP_API_KEY}
+                        Authorization: Bearer ${BINDARR_HP_API_KEY}
                       mappings:
                         - field: totalCards
                           label: Cards
