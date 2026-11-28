@@ -20,11 +20,6 @@ spec:
       group: media-downloaders
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-qui"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-qui"
     image:
       repository: ghcr.io/autobrr/qui
       pullPolicy: IfNotPresent

@@ -20,13 +20,6 @@ spec:
       group: media-managers
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-lidarr"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-lidarr"
-    # securityContext:
-    #   readOnlyRootFilesystem: false
     workload:
       main:
         podSpec:

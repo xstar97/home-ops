@@ -21,11 +21,6 @@ spec:
       path: "/health"
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-tauticord"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-tauticord"
     image:
       # renovate: datasource=docker depName=codeberg.org/nwithan8/tauticord
       repository: codeberg.org/nwithan8/tauticord

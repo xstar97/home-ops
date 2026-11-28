@@ -20,11 +20,6 @@ spec:
       group: media-requests
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-audiobookrequest"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-audiobookrequest"
     image:
       repository: markbeep/audiobookrequest
       pullPolicy: IfNotPresent

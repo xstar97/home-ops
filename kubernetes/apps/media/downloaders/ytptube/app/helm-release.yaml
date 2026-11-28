@@ -20,11 +20,6 @@ spec:
       group: media-downloaders
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-ytptube"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-ytptube"
     image:
       repository: ghcr.io/arabcoders/ytptube
       pullPolicy: IfNotPresent

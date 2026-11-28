@@ -20,11 +20,6 @@ spec:
       group: media
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-avidemux"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-avidemux"
     image:
       repository: ghcr.io/jlesage/avidemux
       tag: v26.11.2@sha256:c553a37997974faeb37da309fac3f0a879fdf6b0d36bd0a8fd33ba0cdd2328a9

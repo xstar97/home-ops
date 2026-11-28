@@ -20,12 +20,6 @@ spec:
       stopAll: false
     gatus:
       group: media-managers
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-profilarr"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-profilarr"
-
     image:
       repository: ghcr.io/dictionarry-hub/profilarr
       pullPolicy: IfNotPresent

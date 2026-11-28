@@ -20,11 +20,6 @@ spec:
       group: media-books
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-jelu"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-jelu"
     image:
       repository: wabayang/jelu
       pullPolicy: IfNotPresent

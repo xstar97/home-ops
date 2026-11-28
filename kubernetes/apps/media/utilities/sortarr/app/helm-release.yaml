@@ -20,11 +20,6 @@ spec:
       group: media-utilities
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-sortarr"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-sortarr"
     image:
       repository: ghcr.io/jaredharper1/sortarr
       pullPolicy: IfNotPresent

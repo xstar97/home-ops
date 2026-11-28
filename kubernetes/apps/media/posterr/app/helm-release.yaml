@@ -20,11 +20,6 @@ spec:
       group: media
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-posterr"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-posterr"
     ingress:
       main:
         enabled: true

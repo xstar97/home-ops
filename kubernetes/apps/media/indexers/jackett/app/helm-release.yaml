@@ -20,11 +20,6 @@ spec:
       group: media-indexers
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-jackett"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-jackett"
     ingress:
       main:
         enabled: true

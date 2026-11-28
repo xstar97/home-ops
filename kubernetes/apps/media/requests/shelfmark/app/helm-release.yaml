@@ -20,11 +20,6 @@ spec:
       stopAll: false
     gatus:
       group: media-requests
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-shelfmark"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-shelfmark"
     image:
       pullPolicy: IfNotPresent
       repository: ghcr.io/calibrain/shelfmark

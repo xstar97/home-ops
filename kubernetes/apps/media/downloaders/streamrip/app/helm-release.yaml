@@ -35,11 +35,6 @@ spec:
       group: media-downloaders
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-streamrip"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-streamrip"
     image:
       repository: anoddname/streamrip-web-gui
       pullPolicy: IfNotPresent

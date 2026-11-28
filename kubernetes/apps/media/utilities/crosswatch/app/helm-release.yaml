@@ -20,11 +20,6 @@ spec:
       group: media-utilities
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-crosswatch"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-crosswatch"
     image:
       repository: ghcr.io/cenodude/crosswatch
       pullPolicy: IfNotPresent

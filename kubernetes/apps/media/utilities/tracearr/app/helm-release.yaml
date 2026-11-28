@@ -20,9 +20,6 @@ spec:
       group: media-utilities
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-tracearr"
     image:
       repository: ghcr.io/connorgallopo/tracearr
       pullPolicy: IfNotPresent

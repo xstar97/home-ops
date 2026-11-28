@@ -20,11 +20,6 @@ spec:
       group: media-utilities
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-medialyze"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-medialyze"
     image:
       repository: ghcr.io/frederikemmer/medialyze
       pullPolicy: IfNotPresent

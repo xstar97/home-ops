@@ -20,11 +20,6 @@ spec:
       stopAll: false
     gatus:
       group: games-utilities
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pkvault"
-      rfs-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pkvault"
     image:
       repository: ghcr.io/chnapy/pkvault
       pullPolicy: IfNotPresent

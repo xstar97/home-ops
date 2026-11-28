@@ -25,11 +25,6 @@ spec:
       path: "/api/system/version"
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-fileflows"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-fileflows"
     securityContext:
       container:
         readOnlyRootFilesystem: false
