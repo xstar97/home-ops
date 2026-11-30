@@ -21,7 +21,7 @@ secrets:
 
 services:
   doco-cd:
-    image: ghcr.io/kimdre/doco-cd:0.138@sha256:9d8d10b795f7ef4372088475fd16277d7b79a0e85434fbfc34270e26fb90ddea
+    image: ghcr.io/kimdre/doco-cd:0.139@sha256:a897235a813f0d5cc9324d06724a1e2dea0bede9e3e149dac7702207449df7c4
     container_name: doco-cd
     restart: unless-stopped
     networks:
