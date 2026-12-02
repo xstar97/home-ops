@@ -23,7 +23,7 @@ spec:
     image:
       repository: ghcr.io/thenotoriousjeremy/bindarr
       pullPolicy: IfNotPresent
-      tag: 1.10.3@sha256:bba55e95be49f5ad2281e8c6ef2958b7074c376e236363752332cffcbeaec985
+      tag: 1.10.4@sha256:ec30d60dbae7d7dff25d64a617abd4c6188470d4445ef1ed549d2715eebd9001
     securityContext:
       container:
         readOnlyRootFilesystem: false
