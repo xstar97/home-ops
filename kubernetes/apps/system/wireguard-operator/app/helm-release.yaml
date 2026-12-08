@@ -6,11 +6,7 @@ metadata:
   name: wireguard-operator
   namespace: wireguard-system
 spec:
-  interval: 5m
-  timeout: 25m
-  maxHistory: 3
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: wireguard-operator
@@ -19,16 +15,6 @@ spec:
         kind: HelmRepository
         name: nccloud
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     serviceMonitor:
       enabled: true

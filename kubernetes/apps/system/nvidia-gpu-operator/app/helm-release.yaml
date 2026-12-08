@@ -6,11 +6,7 @@ metadata:
   name: nvidia-gpu-operator
   namespace: nvidia-gpu-operator
 spec:
-  interval: 5m
-  timeout: 25m
-  maxHistory: 3
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: nvidia-gpu-operator
@@ -19,16 +15,6 @@ spec:
         kind: HelmRepository
         name: home-ops-mirror
         namespace: flux-system
-  install:
-    createNamespace: false
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     mig:
       strategy: none

@@ -1,49 +1,29 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: shelfmark
   namespace: shelfmark
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     global:
       stopAll: false
     gatus:
       group: media-requests
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-shelfmark"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-shelfmark"
     image:
       pullPolicy: IfNotPresent
       repository: ghcr.io/calibrain/shelfmark
-      tag: v1.7.1@sha256:c5a0df5c859f5b2d8b77bcd13979c1d695599e8674c40c3cc1053e6133510fc5
+      tag: v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
 
     securityContext:
       container:

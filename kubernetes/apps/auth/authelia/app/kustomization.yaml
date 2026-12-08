@@ -15,7 +15,8 @@ generatorOptions:
     meta.helm.sh/release-namespace: authelia
     reloader.stakater.com/match: "true"
 components:
-  - ../../../../components/restic
+  # - ../../../../components/restic
+  - ../../../../components/backup/credentials
   - ../../../../components/notifications/discord
   - ../../../../components/gatus/service
 resources:

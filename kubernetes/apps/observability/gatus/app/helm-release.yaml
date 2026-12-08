@@ -1,44 +1,23 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: gatus
   namespace: gatus
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     global:
       stopAll: false
-      # skipEmptyWalArchiveCheck: true
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-gatus"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-gatus"
     image:
       repository: ghcr.io/twin/gatus
       pullPolicy: IfNotPresent
@@ -50,7 +29,7 @@ spec:
     sidecarImage:
       repository: ghcr.io/home-operations/gatus-sidecar
       pullPolicy: IfNotPresent
-      tag: 0.6.1@sha256:c2b24374a8a4c5551c0122f3a7ae383ff65a0ea0bcd3b541530db84490fea2af
+      tag: 0.6.2@sha256:24e47c31aa4bbb9014dd0b1549575b892f35ff1068e1ac296d6ddea03a76b69f
     # securityContext:
     #   readOnlyRootFilesystem: false
     service:

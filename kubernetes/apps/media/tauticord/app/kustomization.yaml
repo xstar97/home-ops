@@ -11,6 +11,7 @@ resources:
 # generatorOptions:
 #   disableNameSuffixHash: true
 components:
-  - ../../../../components/restic
+  # - ../../../../components/restic
+  - ../../../../components/backup/credentials
   - ../../../../components/notifications/discord
   # - ../../../../components/gatus/configmap/auto

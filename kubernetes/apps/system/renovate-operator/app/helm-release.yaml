@@ -6,29 +6,15 @@ metadata:
   name: renovate-operator
   namespace: renovate-operator
 spec:
-  interval: 5m
-  timeout: 25m
-  maxHistory: 3
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: renovate-operator
-      version: 6.10.0
+      version: 7.0.0
       sourceRef:
         kind: HelmRepository
         name: mogenius
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     config:
       logStorage:

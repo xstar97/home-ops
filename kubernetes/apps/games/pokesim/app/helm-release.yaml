@@ -1,46 +1,28 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: pokesim
   namespace: pokesim
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     global:
       stopAll: false
     gatus:
       group: games
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pokesim"
-      rfs-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-pokesim"
     image:
       repository: ghcr.io/afk-sapien/pokesim
-      tag: 0.7.5@sha256:6dd072925d005e44a835ff384f3677c8cef28c908a7753d815858e9108d0ffe1
+      tag: 0.7.7@sha256:bd580a939d979e485be9116adaf724b15a8ba4090adb097257fa3473b1f0883c
       pullPolicy: IfNotPresent
     securityContext:
       container:
