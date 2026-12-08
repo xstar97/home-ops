@@ -115,6 +115,7 @@ spec:
           postgresqlUsername: seerr
           postgresqlDatabase: seerr
         operator:
+          pgVersion: 16
           # Change to "recovery", when bootstrapping from a backup.
           mode: standalone
           cluster:

@@ -114,6 +114,7 @@ spec:
           postgresqlUsername: qui
           postgresqlDatabase: qui
         operator:
+          pgVersion: 16
           # Change to "recovery", when bootstrapping from a backup.
           mode: standalone
           cluster:

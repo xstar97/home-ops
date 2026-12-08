@@ -344,6 +344,7 @@ spec:
         enabled: true
       postgresql:
         operator:
+          pgVersion: 16
           cluster:
             instances: 1
             singleNode: true
