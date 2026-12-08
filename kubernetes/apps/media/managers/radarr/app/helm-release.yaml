@@ -100,8 +100,6 @@ spec:
 
 
     dependencies:
-      valkey:
-        enabled: true
       postgresql:
         enabled: true
         mode: operator

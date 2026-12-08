@@ -111,8 +111,6 @@ spec:
         mountPath: "${DOWNLOADS_LOCAL}"
 
     dependencies:
-      valkey:
-        enabled: true
       postgresql:
         enabled: true
         mode: operator
