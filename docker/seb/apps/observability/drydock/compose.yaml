@@ -8,7 +8,7 @@ x-healthcheck: &healthcheck
 services:
   drydock:
     scale: 0
-    image: ghcr.io/codeswhat/drydock:1.7.1@sha256:632cf3ca25c1606ac6248037672ad89ad6510640f259e8448fcc0aa460f69e15
+    image: ghcr.io/codeswhat/drydock:1.8.0@sha256:b9947eafc46a322a0c449d25d00cd21f5238c54ce6748184954f41e19e8ae8f8
     container_name: drydock
     restart: on-failure
     environment:
