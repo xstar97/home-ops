@@ -1,49 +1,29 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: jelu
   namespace: jelu
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     gatus:
       group: media-books
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-jelu"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-jelu"
     image:
       repository: wabayang/jelu
       pullPolicy: IfNotPresent
-      tag: 0.88.4@sha256:5b381c6e66df043e53215da8722576ab2a22ac01ecebd607b6541290df97f7aa
+      tag: 0.90.3@sha256:014cbc6414e818bbf44d8593e2800c7f26be8a0c715305f35e66c46330ac7aa7
     securityContext:
       container:
         readOnlyRootFilesystem: false

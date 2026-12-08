@@ -1,49 +1,29 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: bindarr
   namespace: bindarr
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     gatus:
       group: assets
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-bindarr"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-bindarr"
     image:
       repository: ghcr.io/thenotoriousjeremy/bindarr
       pullPolicy: IfNotPresent
-      tag: 1.10.3@sha256:bba55e95be49f5ad2281e8c6ef2958b7074c376e236363752332cffcbeaec985
+      tag: 1.10.4@sha256:ec30d60dbae7d7dff25d64a617abd4c6188470d4445ef1ed549d2715eebd9001
     securityContext:
       container:
         readOnlyRootFilesystem: false

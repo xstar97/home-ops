@@ -5,6 +5,7 @@ resources:
   - helm-release.yaml
   - namespace.yaml
 components:
-  - ../../../../../components/restic
+  # - ../../../../components/restic
+  - ../../../../../components/backup/credentials
   - ../../../../../components/notifications/discord
   - ../../../../../components/gatus/service

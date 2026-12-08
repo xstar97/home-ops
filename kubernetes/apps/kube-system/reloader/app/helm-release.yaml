@@ -5,12 +5,7 @@ metadata:
   name: reloader
   namespace: kube-system
 spec:
-  interval: 5m
-  timeout: 15m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: reloader
@@ -19,16 +14,6 @@ spec:
         kind: HelmRepository
         name: stakater
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     fullnameOverride: reloader
     reloader:

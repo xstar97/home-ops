@@ -6,11 +6,7 @@ metadata:
   name: grafana-operator
   namespace: grafana-operator
 spec:
-  interval: 5m
-  timeout: 25m
-  maxHistory: 3
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: grafana-operator
@@ -19,16 +15,6 @@ spec:
         kind: HelmRepository
         name: grafana-operator
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     serviceMonitor:
       # -- Whether to create a ServiceMonitor

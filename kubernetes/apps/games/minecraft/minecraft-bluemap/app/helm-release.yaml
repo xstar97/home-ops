@@ -1,49 +1,29 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: minecraft-bluemap
   namespace: minecraft
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     gatus:
       group: games-minecraft
     global:
       stopAll: true
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-minecraft-bluemap"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-minecraft-bluemap"
     image:
       repository: ghcr.io/bluemap-minecraft/bluemap
       pullPolicy: IfNotPresent
-      tag: v5.29@sha256:36e037916fa7c452bf969e70b4d16313820deeb2453f00ecf28185bc7787cab0
+      tag: v5.30@sha256:ce950e1cfe7cbeacf4c04cb66420db4116da2c0a19fa42a9e88c3323e168aad7
 
     securityContext:
       container:

@@ -1,35 +1,20 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: omada-controller
   namespace: omada-controller
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: omada-controller
-      version: 20.1.9
+      version: 21.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     gatus:
       group: networking
@@ -39,11 +24,6 @@ spec:
       limits:
         cpu: 4000m
         memory: 4000Mi
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-omada-controller"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-omada-controller"
     service:
       main:
         type: LoadBalancer

@@ -1,43 +1,23 @@
 ---
-# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: magicmirror
   namespace: magicmirror
 spec:
-  interval: 30m
-  timeout: 25m
-  maxHistory: 3
-  # enabled | warn
-  driftDetection:
-    mode: enabled
+  interval: 1h
   chart:
     spec:
       chart: app-template
-      version: 21.3.8
+      version: 22.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
-  install:
-    createNamespace: true
-    remediation:
-      retries: 3
-  upgrade:
-    cleanupOnFail: true
-    remediation:
-      retries: 3
-  uninstall:
-    keepHistory: false
   values:
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-magicmirror"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-magicmirror"
     image:
       repository: karsten13/magicmirror
       pullPolicy: IfNotPresent
@@ -45,7 +25,7 @@ spec:
     mmpmImage:
       repository: karsten13/mmpm
       pullPolicy: IfNotPresent
-      tag: 5.0.2@sha256:adc9a2200f744f4a05c914439e692d3e77d29d9cd25f2b7e063af67f4975fa6e
+      tag: 5.0.2@sha256:fe31c21062cee4e4a40376036e9366de17adc6418884183b8e0d2c115b34f19a
     securityContext:
       container:
         runAsUser: 0
