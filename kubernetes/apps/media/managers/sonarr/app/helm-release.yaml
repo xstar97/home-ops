@@ -40,15 +40,17 @@ spec:
 
                 SONARR__POSTGRES__HOST:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: host
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 SONARR__POSTGRES__PORT: 5432
-                SONARR__POSTGRES__USER: "{{ .Values.cnpg.main.user }}"
+                SONARR__POSTGRES__USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 SONARR__POSTGRES__PASSWORD:
                   secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
-                SONARR__POSTGRES__MAINDB: "{{ .Values.cnpg.main.database }}"
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
+                SONARR__POSTGRES__MAINDB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
                 SONARR__LOG__DBENABLED: "false"
                 SONARR__SERVER__BINDADDRESS: 0.0.0.0
                 # SONARR__SERVER__ALLOWEDHOSTS: "${PODNET},${SVCNET},10.0.0.0/8"
@@ -108,27 +110,25 @@ spec:
         path: ${DOWNLOADS_NFS}
         mountPath: "${DOWNLOADS_LOCAL}"
 
-    cnpg:
-      main:
+    dependencies:
+      valkey:
         enabled: true
-        user: sonarr
-        database: sonarr
-        mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          postgresqlUsername: sonarr
+          postgresqlDatabase: sonarr
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

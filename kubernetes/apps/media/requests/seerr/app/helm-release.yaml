@@ -82,15 +82,17 @@ spec:
                 DB_TYPE: postgres
                 DB_HOST:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: host
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 DB_PORT: "5432"
-                DB_USER: "{{ .Values.cnpg.main.user }}"
+                DB_USER:  "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 DB_PASS:
                   secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
-                DB_NAME: "{{ .Values.cnpg.main.database }}"
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
+                DB_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
                 DB_LOG_QUERIES: "false"
     persistence:
       config:
@@ -104,27 +106,24 @@ spec:
               enabled: true
             src:
               enabled: true
-    cnpg:
-      main:
+
+    dependencies:
+      postgresql:
         enabled: true
-        user: seerr
-        database: seerr
-        mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+        mode: operator
+        depconfig:
+          postgresqlUsername: seerr
+          postgresqlDatabase: seerr
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

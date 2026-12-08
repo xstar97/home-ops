@@ -89,7 +89,3 @@ spec:
           certManager:
             enabled: true
             certificateIssuer: general-le-prod
-
-    cnpg:
-      main:
-        enabled: false

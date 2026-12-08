@@ -33,15 +33,17 @@ spec:
 
                 PROWLARR__POSTGRES__HOST:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: host
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 PROWLARR__POSTGRES__PORT: 5432
-                PROWLARR__POSTGRES__USER: "{{ .Values.cnpg.main.user }}"
+                PROWLARR__POSTGRES__USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 PROWLARR__POSTGRES__PASSWORD:
                   secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
-                PROWLARR__POSTGRES__MAINDB: "{{ .Values.cnpg.main.database }}"
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
+                PROWLARR__POSTGRES__MAINDB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
                 PROWLARR__LOG__DBENABLED: "false"
 
     ingress:
@@ -76,27 +78,25 @@ spec:
             src:
               enabled: true
 
-    cnpg:
-      main:
+    dependencies:
+      valkey:
         enabled: true
-        user: prowlarr
-        database: prowlarr
-        mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          postgresqlUsername: prowlarr
+          postgresqlDatabase: prowlarr
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

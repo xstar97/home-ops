@@ -42,7 +42,6 @@ spec:
             client_id = "ytptube"
             client_secret = "${AUTHELIA_CLIENT_SECRET_YTPTUBE}"
             redirect_uri = "https://ytptube.${DOMAIN_2}/ytptube/api/auth/oidc/callback"
-            
 
     workload:
       main:
@@ -95,8 +94,3 @@ spec:
         server: ${SCALE_IP}
         path: "${DOWNLOADS_NFS}/complete/manual"
         mountPath: "${DOWNLOADS_LOCAL}"
-    redis:
-      enabled: false
-    cnpg:
-      main:
-        enabled: false

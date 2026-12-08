@@ -35,15 +35,17 @@ spec:
 
                 RADARR__POSTGRES__HOST:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: host
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 RADARR__POSTGRES__PORT: 5432
-                RADARR__POSTGRES__USER: "{{ .Values.cnpg.main.user }}"
+                RADARR__POSTGRES__USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 RADARR__POSTGRES__PASSWORD:
                   secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
-                RADARR__POSTGRES__MAINDB: "{{ .Values.cnpg.main.database }}"
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
+                RADARR__POSTGRES__MAINDB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
                 RADARR__LOG__DBENABLED: "false"
                 
     ingress:
@@ -96,27 +98,26 @@ spec:
         path: ${DOWNLOADS_NFS}
         mountPath: "${DOWNLOADS_LOCAL}"
 
-    cnpg:
-      main:
+
+    dependencies:
+      valkey:
         enabled: true
-        user: radarr
-        database: radarr
-        mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          postgresqlUsername: radarr
+          postgresqlDatabase: radarr
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

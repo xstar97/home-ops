@@ -88,19 +88,21 @@ spec:
                 # postgres hostname
                 HBOX_DATABASE_HOST:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: host
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 # postgres port
                 HBOX_DATABASE_PORT: "5432"
                 # postgres username
-                HBOX_DATABASE_USERNAME: "{{ .Values.cnpg.main.user }}"
+                HBOX_DATABASE_USERNAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 # postgres password
                 HBOX_DATABASE_PASSWORD:
                   secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
                 # postgres database name
-                HBOX_DATABASE_DATABASE: "{{ .Values.cnpg.main.database }}"
+                HBOX_DATABASE_DATABASE: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
                 # postgres ssl mode require or disable
                 HBOX_DATABASE_SSL_MODE: "disable"
                 # postgres ssl cert path
@@ -299,27 +301,23 @@ spec:
             src:
               enabled: true
 
-    cnpg:
-      main:
+    dependencies:
+      postgresql:
         enabled: true
-        user: homebox
-        database: homebox
-        mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+        mode: operator
+        depconfig:
+          postgresqlUsername: homebox
+          postgresqlDatabase: homebox
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

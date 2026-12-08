@@ -124,25 +124,41 @@ spec:
                 #     key: plainhost
                 # DB_PASSWD: "{{ .Values.mariadb.password }}"
                 # Host name of database instance ✓
-                DB_HOST: "{{ .Values.cnpg.main.creds.host }}"
+                DB_HOST:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 # Port number of database instance 3306
                 DB_PORT: 5432
                 # Should match MYSQL_DATABASE in MariaDB
-                DB_NAME: "{{ .Values.cnpg.main.database }}"
+                DB_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
                 # Database username (in MariaDB, should match MARIADB_USER) ✓
-                DB_USER: "{{ .Values.cnpg.main.user }}"
+                DB_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 # Database password (in MariaDB, should match MARIADB_PASSWORD) ✓
-                DB_PASSWD: "{{ .Values.cnpg.main.creds.password }}"
+                DB_PASSWD: 
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
                 # Extra query parameters for the database connection, in JSON format (e.g. {"unix_socket": "/path/to/db"})
                 # DB_QUERY_JSON: ""
                 # Host name of Redis/Valkey instance
-                REDIS_HOST: '{{ .Values.redis.creds.plainhost | trimAll "\"" }}'
+                REDIS_HOST:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: plainhost
                 # Port number of Redis/Valkey instance
                 REDIS_PORT: 6379
                 # Username for Redis/Valkey instance
                 REDIS_USERNAME: "default"
                 # Password for Redis/Valkey instance
-                REDIS_PASSWORD: "{{ .Values.redis.password }}"
+                REDIS_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: valkey-password
                 # Database number for Redis/Valkey instance
                 REDIS_DB: 0
                 # Enable SSL for Redis/Valkey instance
@@ -323,28 +339,20 @@ spec:
         type: emptyDir        
         mountPath: /etc/nginx/conf.d
 
-    cnpg:
-      main:
+    dependencies:
+      valkey:
         enabled: true
-        user: romm
-        database: romm
-        mode: recovery
-        cluster:
-          singleNode: true
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#10_0_*_*_*
-              schedule: "10 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
-
-    redis:
-      enabled: true
+      postgresql:
+        operator:
+          cluster:
+            instances: 1
+            singleNode: true
+          mode: recovery
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic
+          monitoring:
+            enablePodMonitor: true

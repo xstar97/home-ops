@@ -168,10 +168,12 @@ spec:
         enabled: true
         data:
           config.yaml: |
-            {{- if .Values.cnpg.main.enabled }}
+            {{- if .Values.dependencies.postgresql.enabled }}
             storage:
               type: postgres
-              path: {{ (printf "%s?client_encoding=utf8" (.Values.cnpg.main.creds.std | trimAll "\"")) | quote }}
+              # Gatus expands the env var, which is read from the postgresql secret
+              # Build the env reference during Helm rendering to avoid Flux substitution.
+              path: {{ printf "%s{GATUS_DB_URL}?client_encoding=utf8" "$" | quote }}
             {{- end }}
             alerting:
               discord:
@@ -199,31 +201,28 @@ spec:
         objectName: gatus-config
         readOnly: true
         subPath: config.yaml
-    cnpg:
-      main:
+    dependencies:
+      postgresql:
         enabled: true
-        user: gatus
-        database: gatus
-        mode: recovery
-        cluster:
-          singleNode: true
-          skipEmptyWalArchiveCheck: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+        mode: operator
+        depconfig:
+          postgresqlUsername: gatus
+          postgresqlDatabase: gatus
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic
+
+
     addons:
       codeserver:
         enabled: false

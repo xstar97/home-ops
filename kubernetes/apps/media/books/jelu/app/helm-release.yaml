@@ -133,6 +133,3 @@ spec:
               enabled: true
             src:
               enabled: true
-    cnpg:
-      main:
-        enabled: false

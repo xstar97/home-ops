@@ -50,11 +50,19 @@ spec:
                 ABR_APP__INIT_ROOT_USERNAME: "${ABR_INITIAL_USER}"
                 ABR_APP__INIT_ROOT_PASSWORD: "${ABR_INITIAL_PASS}"
                 ABR_DB__USE_POSTGRES: true
-                ABR_DB__POSTGRES_HOST: '{{ .Values.cnpg.main.creds.host | trimAll "\"" }}'
+                ABR_DB__POSTGRES_HOST: 
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 ABR_DB__POSTGRES_PORT: 5432
-                ABR_DB__POSTGRES_DB: audiobookrequest
-                ABR_DB__POSTGRES_USER: "{{ .Values.cnpg.main.user }}"
-                ABR_DB__POSTGRES_PASSWORD: '{{  .Values.cnpg.main.creds.password | trimAll "\"" }}'
+                ABR_DB__POSTGRES_DB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
+                ABR_DB__POSTGRES_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
+                ABR_DB__POSTGRES_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
                 # ABR_DB__POSTGRES_SSL_MODE: "prefer"
     ingress:
       main:
@@ -83,25 +91,24 @@ spec:
               enabled: true
             src:
               enabled: true
-    cnpg:
-      main:
+
+    dependencies:
+      postgresql:
         enabled: true
-        user: abr
-        database: audiobookrequest
-        mode: recovery
-        cluster:
-          singleNode: true
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily # name too long!
-              # https://crontab.guru/#45_0_*_*_*
-              schedule: "45 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+        mode: operator
+        depconfig:
+          postgresqlUsername: audiobookrequest
+          postgresqlDatabase: audiobookrequest
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

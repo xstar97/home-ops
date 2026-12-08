@@ -97,27 +97,23 @@ spec:
         type: emptyDir
         mountPath: /app/temp-uploads
 
-    cnpg:
-      main:
+    dependencies:
+      postgresql:
         enabled: true
-        user: yarnl
-        database: yarnl
-        mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#0_8_*_*_*
-              schedule: "0 8 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+        mode: operator
+        depconfig:
+          postgresqlUsername: yarnl
+          postgresqlDatabase: yarnl
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

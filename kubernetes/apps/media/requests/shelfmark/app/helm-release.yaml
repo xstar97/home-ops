@@ -161,6 +161,3 @@ spec:
         server: ${SCALE_IP}
         path: "${MEDIA_NFS}/Literature/imports"
         mountPath: "/imports"
-    cnpg:
-      main:
-        enabled: false

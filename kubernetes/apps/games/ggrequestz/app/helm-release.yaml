@@ -64,20 +64,22 @@ spec:
                 # Database Configuration
                 POSTGRES_HOST:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: host
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: plainhost
                 POSTGRES_PORT: 5432
-                POSTGRES_DB: "{{ .Values.cnpg.main.database }}"
-                POSTGRES_USER: "{{ .Values.cnpg.main.user }}"
+                POSTGRES_DB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
+                POSTGRES_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
                 POSTGRES_PASSWORD:
                   secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: postgresql-password
                 # Redis Cache (recommended for production)
                 REDIS_URL:
                   secretKeyRef:
                     expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "rediscreds" }}'
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                     key: url
                 REDIS_EXTERNAL_PORT: 6379
                 REDIS_MAX_MEMORY: 512mb
@@ -131,30 +133,26 @@ spec:
           certManager:
             enabled: true
             certificateIssuer: general-le-prod
-    redis:
-      enabled: true
-    cnpg:
-      main:
+
+    dependencies:
+      valkey:
         enabled: true
-        user: ggrequestz
-        database: ggrequestz
-        mode: recovery
-        cluster:
-          singleNode: true
-        backups:
-          enabled: true
-          credentials: cf-restic
-          # Keep the recovered cluster's new WAL archive separate from the
-          # server name used as the recovery source.
-          revision: "1"
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#50_0_*_*_*
-              schedule: "55 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          postgresqlUsername: ggrequestz
+          postgresqlDatabase: ggrequestz
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic

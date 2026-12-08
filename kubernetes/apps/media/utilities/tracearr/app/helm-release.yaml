@@ -49,16 +49,13 @@ spec:
                 HOST: 0.0.0.0
                 DATABASE_URL:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: std
-                DB_PASSWORD:
-                  secretKeyRef:
-                    name: cnpg-main-user
-                    key: password
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: url
                 REDIS_URL:
                   secretKeyRef:
                     expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "rediscreds" }}'
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                     key: url
                 JWT_SECRET: "${TRACEARR_JWT_SECRET}"
                 COOKIE_SECRET: "${TRACEARR_COOKIE_SECRET}"
@@ -94,31 +91,26 @@ spec:
           certManager:
             enabled: true
             certificateIssuer: general-le-prod
-    cnpg:
-      main:
+
+    dependencies:
+      valkey:
         enabled: true
-        # type: timescaledb # time-series data
-        # pgVersion: 16
-        user: tracearr
-        database: tracearr
-        # mode: recovery
-        cluster:
-          singleNode: true
-          walStorage:
-            size: 10Gi
-        backups:
-          enabled: true
-          credentials: cf-restic
-          retentionPolicy: "7d"
-          scheduledBackups:
-            - name: daily-backup
-              # https://crontab.guru/#50_0_*_*_*
-              schedule: "50 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: cf-restic
-    redis:
-      enabled: true
+      postgresql:
+        enabled: true
+        mode: operator
+        depconfig:
+          postgresqlUsername: tracearr
+          postgresqlDatabase: tracearr
+        operator:
+          # Change to "recovery", when bootstrapping from a backup.
+          mode: standalone
+          cluster:
+            singleNode: true
+          monitoring:
+            enablePodMonitor: true
+          backups:
+            enabled: true
+            credentials: cf-restic
+            retentionPolicy: "14d"
+          recovery:
+            credentials: cf-restic
