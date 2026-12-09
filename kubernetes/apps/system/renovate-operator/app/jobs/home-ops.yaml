@@ -9,7 +9,7 @@ spec:
   provider:
     name: github
     endpoint: "https://api.github.com"  # optional, defaults to https://api.github.com
-  image: renovate/renovate:45.24.4@sha256:2e6cc711aa5c925582d39508e768cb4f1220c4c757a31c735780a97f801714d0
+  image: renovate/renovate:45.24.5@sha256:7b3a6f51331bbb24196f26effbf7b046ae2ac8672394b16209dc6b0eca153527
   parallelism: 5
   resources:
     requests:
