@@ -25,7 +25,7 @@ spec:
     mmpmImage:
       repository: karsten13/mmpm
       pullPolicy: IfNotPresent
-      tag: 5.0.2@sha256:9c05916649587c711a3af5a86f37795ad65a9cd4aa547a7f6053072b1a26f18a
+      tag: 5.0.2@sha256:12d8bb455c88bb7dcc0abaf90ca77f936ef4d965287df0130f57e283d1961815
     securityContext:
       container:
         runAsUser: 0
