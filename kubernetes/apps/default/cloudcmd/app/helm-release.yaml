@@ -23,7 +23,7 @@ spec:
     image:
       repository: ghcr.io/coderaiser/cloudcmd
       pullPolicy: IfNotPresent
-      tag: 19.25.2-alpine@sha256:829a85a9d7a2ffba0d22c8c6c9c551d53212850d946f83d7527f2914165c406d
+      tag: 19.25.3-alpine@sha256:07a5b9d8861f0db9b87be3dc3ce8137244558c13bf7b366c2dae7fd7a9a255e9
     securityContext:
       container:
         readOnlyRootFilesystem: false
