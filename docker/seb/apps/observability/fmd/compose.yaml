@@ -8,7 +8,7 @@ x-healthcheckWeb: &healthcheck
 services:
   fmd:
     scale: 1
-    image: registry.gitlab.com/fmd-foss/fmd-server:0.17.1-alpine@sha256:53721256c2c7c780e69a2ff282db594e799930d17c2320714100e500d38ad890
+    image: registry.gitlab.com/fmd-foss/fmd-server:0.17.1-alpine@sha256:c49bb5d54a68e4cee366916721e094efe5fb0c1f6eb5b0b00634364d723116c8
     container_name: fmd
     restart: on-failure
     healthcheck: *healthcheck
