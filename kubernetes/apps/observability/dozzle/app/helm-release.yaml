@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 22.0.1
+      version: 22.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -22,7 +22,7 @@ spec:
     image:
       repository: amir20/dozzle
       pullPolicy: IfNotPresent
-      tag: v11.6.1@sha256:9acf3d1fbaa75807432d9c88a66f237b276e587cf02d6b0bcb7cfa8df569f56d
+      tag: v11.6.3@sha256:c72706ef053551396484a067536a9784a1815e80f061c7e57aecdb366932a712
     # securityContext:
     #   readOnlyRootFilesystem: false
     service:
