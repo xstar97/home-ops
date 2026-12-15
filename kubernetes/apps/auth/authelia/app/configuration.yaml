@@ -123,7 +123,6 @@ identity_providers:
         id_token:
           - email
           - email_verified
-          - groups
           - name
           - preferred_username
 
