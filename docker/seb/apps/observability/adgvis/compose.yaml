@@ -8,7 +8,7 @@ x-healthcheck: &healthcheck
 services:
   adgvis:
     scale: 0
-    image: ghcr.io/m00grin/ph-intercept:1.7.1@sha256:3be88bdd5eca782128de9964beab5dfbdf57fbb377171d5d63db8b8c73f6a5df
+    image: ghcr.io/m00grin/ph-intercept:1.7.2@sha256:03f2599b459d414eabf0c32d2985fbe0aef74b6f0f5b5f972ed875a7b404c446
     container_name: adgvis
     restart: on-failure
     networks:
