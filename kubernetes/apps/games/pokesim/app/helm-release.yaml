@@ -22,7 +22,7 @@ spec:
       group: games
     image:
       repository: ghcr.io/afk-sapien/pokesim
-      tag: 0.7.10@sha256:69a81b87744e90abf11fa1994c9beacc3c4044545657877d00880fa31b2604a1
+      tag: 0.7.12@sha256:c5a6faa6902291838706125f9b5384a9206a6b83b37c08a1aa85e73285fae79d
       pullPolicy: IfNotPresent
     securityContext:
       container:
