@@ -23,7 +23,7 @@ spec:
     image:
       repository: ghcr.io/frederikemmer/medialyze
       pullPolicy: IfNotPresent
-      tag: 0.21.0@sha256:d1b26d752b7a098c7a6f7885c500ad32e0bf26a709b6fd0b920fbc00c9ad85b5
+      tag: 0.22.0@sha256:907eb163d264c92d6900289cbdc739aa334dafd8137e63636c502c0631899b41
 
     securityContext:
       container:
