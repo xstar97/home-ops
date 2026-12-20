@@ -29,7 +29,7 @@ spec:
     image:
       repository: ghcr.io/selkies-project/selkies/desktop
       pullPolicy: IfNotPresent
-      tag: 2.3.0-debiantrixie@sha256:12e594d9243443f0ba05ff3d5233facdcbfc2a6a754636a7eb01e7d511043de9
+      tag: 2.3.1-debiantrixie@sha256:4720448aa1ec68098df603f35e86624922108115fbe1b667fc5051a1245340f1
     service:
       main:
         type: ClusterIP
