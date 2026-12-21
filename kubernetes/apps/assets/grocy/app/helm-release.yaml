@@ -22,7 +22,7 @@ spec:
       stopAll: false
     image:
       repository: ghcr.io/trueforge-org/grocy
-      tag: 4.8.0@sha256:6d1f3a13789f879b29c8c261c064b9557ed842c2a1bb7fe519c92d308f059930
+      tag: 4.8.1@sha256:49230b982320521544c2e3c473a3e741e767b1dd77a8631cdac6a5afb2e22ea6
       pullPolicy: IfNotPresent
 
     securityContext:
