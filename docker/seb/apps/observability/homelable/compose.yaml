@@ -79,7 +79,7 @@ services:
     volumes:
       - ${BASE_DOCKER_DATA_DIR}/homelable/data:/app/data
   mcp:
-    image: ghcr.io/pouzor/homelable-mcp:3.8.0@sha256:995aa4bdf0c1f28a651cf4f025cb26bb325df70c06d5066f998dafdc522a5a1c
+    image: ghcr.io/pouzor/homelable-mcp:4.0.0@sha256:b6303bb6a927cf874975f3dd0a4b363dab19a4a18d81c2e255c0aa082c682964
     container_name: homelable-mcp
     restart: unless-stopped
     expose:
