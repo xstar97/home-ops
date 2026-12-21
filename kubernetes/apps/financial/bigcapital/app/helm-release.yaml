@@ -1,0 +1,395 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
+# Bigcapital self-hosted (https://github.com/bigcapitalhq/bigcapital).
+# One app-template release mirroring upstream docker-compose.prod.yml:
+#   workloads: main (webapp) / server (API) / gotenberg (PDF) / garage (S3 attachments)
+#   TrueCharts dependencies (common-2026): mariadb + valkey (replaces redis)
+# Upstream routes with Envoy: /api -> server:3000, / -> webapp:80.
+# Here the nginx ingress does the same split (see ingress.main paths + overrideService).
+# ClickHouse is intentionally omitted: upstream CLICKHOUSE_ENABLED=false by default.
+# Secrets come from Flux postBuild substitution (${...}); see README for the list to add
+# to cluster-secrets.sops.yaml. Never put real values in this file.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bigcapital
+  namespace: bigcapital
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: app-template
+      version: 22.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    gatus:
+      group: financial
+    global:
+      stopAll: false
+      # Dependency PVCs (mariadb/valkey) inherit these; chart default is 100Gi each.
+      fallbackDefaults:
+        pvcSize: 5Gi
+        vctSize: 5Gi
+
+    # Primary image = webapp. Upstream only publishes :latest for webapp/server
+    # (compose uses latest + watchtower); pin a digest here once deployed if desired.
+    image:
+      repository: bigcapitalhq/webapp
+      pullPolicy: IfNotPresent
+      tag: latest
+    serverImage:
+      repository: bigcapitalhq/server
+      pullPolicy: IfNotPresent
+      tag: latest
+    gotenbergImage:
+      repository: gotenberg/gotenberg
+      pullPolicy: IfNotPresent
+      tag: "7"
+    garageImage:
+      repository: dxflrs/garage
+      pullPolicy: IfNotPresent
+      tag: v1.3.1
+
+    securityContext:
+      container:
+        readOnlyRootFilesystem: false
+        runAsNonRoot: false
+        runAsUser: 0
+        runAsGroup: 0
+
+    service:
+      main:
+        type: ClusterIP
+        targetSelector: main
+        ports:
+          main:
+            enabled: true
+            targetSelector: main
+            protocol: http
+            port: 80
+            targetPort: 80
+      server:
+        enabled: true
+        type: ClusterIP
+        targetSelector: server
+        ports:
+          server:
+            enabled: true
+            targetSelector: server
+            protocol: http
+            port: 3000
+            targetPort: 3000
+      gotenberg:
+        enabled: true
+        type: ClusterIP
+        targetSelector: gotenberg
+        ports:
+          gotenberg:
+            enabled: true
+            targetSelector: gotenberg
+            protocol: http
+            port: 3000
+            targetPort: 3000
+      garage:
+        enabled: true
+        type: ClusterIP
+        targetSelector: garage
+        ports:
+          s3:
+            enabled: true
+            targetSelector: garage
+            protocol: http
+            port: 3900
+            targetPort: 3900
+          admin:
+            enabled: true
+            targetSelector: garage
+            protocol: http
+            port: 3903
+            targetPort: 3903
+
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: "external"
+        annotations:
+          nginx.ingress.kubernetes.io/custom-http-errors: "599"
+          # Bigcapital uploads/attachments can exceed the nginx default body size.
+          nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+        hosts:
+          - host: bigcapital.${DOMAIN_2}
+            paths:
+              # API first (longest-prefix wins in nginx): mirrors upstream Envoy.
+              - path: /api
+                pathType: Prefix
+                overrideService:
+                  name: server
+                  port: 3000
+              - path: /
+                pathType: Prefix
+        integrations:
+          nginx:
+            enabled: true
+          certManager:
+            enabled: true
+            certificateIssuer: general-le-prod
+
+    configmap:
+      # Upstream docker/garage/garage.toml (single-node, zero replication).
+      garage-config:
+        enabled: true
+        data:
+          garage.toml: |
+            metadata_dir = "/var/lib/garage/meta"
+            data_dir = "/var/lib/garage/data"
+            db_engine = "sqlite"
+            block_size = 1048576
+            replication_mode = "none"
+            rpc_bind_addr = "[::]:3901"
+            [s3_api]
+            s3_region = "garage"
+            api_bind_addr = "[::]:3900"
+            [admin]
+            api_bind_addr = "[::]:3903"
+
+    persistence:
+      garage-data:
+        enabled: true
+        type: pvc
+        size: 5Gi
+        targetSelector:
+          garage:
+            garage:
+              mountPath: /var/lib/garage
+        volsync:
+          - name: garage-data
+            type: restic
+            credentials: cf-restic
+            dest:
+              enabled: true
+            src:
+              enabled: true
+      garage-config:
+        enabled: true
+        type: configmap
+        objectName: garage-config
+        subPath: garage.toml
+        readOnly: true
+        targetSelector:
+          garage:
+            garage:
+              mountPath: /etc/garage.toml
+
+    workload:
+      main:
+        enabled: true
+        primary: true
+        type: Deployment
+        replicas: 1
+        podSpec:
+          containers:
+            main:
+              enabled: true
+              primary: true
+              imageSelector: image
+              probes:
+                liveness:
+                  enabled: true
+                  type: tcp
+                  port: 80
+                readiness:
+                  enabled: true
+                  type: tcp
+                  port: 80
+                startup:
+                  enabled: true
+                  type: tcp
+                  port: 80
+
+      server:
+        enabled: true
+        type: Deployment
+        replicas: 1
+        podSpec:
+          initContainers:
+            # Upstream database_migration service:
+            #   node dist/cli.js system:migrate:latest && node dist/cli.js tenants:migrate:latest
+            # Runs on every pod start; migrations are idempotent. The wait loop
+            # replaces upstream's wait-for-it (not present in the server image).
+            migrate:
+              enabled: true
+              type: init
+              imageSelector: serverImage
+              command:
+                - /bin/sh
+                - -c
+              args:
+                - |
+                  cd /app/packages/server
+                  until node -e "require('net').connect(3306, process.env.DB_HOST).on('connect', () => process.exit(0)).on('error', () => process.exit(1))"; do
+                    echo "waiting for mariadb at $DB_HOST:3306..."
+                    sleep 2
+                  done
+                  node dist/cli.js system:migrate:latest && node dist/cli.js tenants:migrate:latest
+              env: &serverEnv
+                APP_JWT_SECRET: "${BIGCAPITAL_JWT_SECRET}"
+                TWO_FACTOR_ENCRYPTION_KEY: "${BIGCAPITAL_2FA_KEY}"
+                BASE_URL: "https://bigcapital.${DOMAIN_2}"
+                # Flip to "true" after creating the first account (see README).
+                SIGNUP_DISABLED: "false"
+                SIGNUP_EMAIL_CONFIRMATION: "false"
+                DB_HOST:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "mariadbcreds" }}'
+                    key: plainhost
+                # Root, not the dependency's app user: Bigcapital creates one
+                # database per tenant, and upstream grants its app user
+                # ALL PRIVILEGES WITH GRANT OPTION for exactly that. The
+                # TrueCharts mariadb dependency user is scoped to its own
+                # database, so root is the equivalent-privilege option.
+                DB_USER: root
+                DB_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "mariadbcreds" }}'
+                    key: mariadb-root-password
+                DB_CHARSET: utf8
+                SYSTEM_DB_NAME: bigcapital_system
+                TENANT_DB_NAME_PERFIX: bigcapital_tenant_
+                REDIS_HOST:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: plainhost
+                REDIS_PORT: "6379"
+                REDIS_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: valkey-password
+                QUEUE_HOST:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: plainhost
+                QUEUE_PORT: "6379"
+                # Upstream queue config has no password field (redis config
+                # does); harmless if ignored, needed if BullMQ reads it.
+                QUEUE_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: valkey-password
+                GOTENBERG_URL: '{{ printf "http://%s-app-template-%s:3000" .Release.Name "gotenberg" }}'
+                GOTENBERG_DOCS_URL: '{{ printf "http://%s-app-template-%s:3000/public/" .Release.Name "server" }}'
+                S3_REGION: garage
+                S3_ENDPOINT: '{{ printf "http://%s-app-template-%s:3900" .Release.Name "garage" }}'
+                S3_BUCKET: bigcapital
+                S3_FORCE_PATH_STYLE: "true"
+                # Filled in after the one-time Garage key setup (see README);
+                # attachments fail until then, the rest of the app works.
+                S3_ACCESS_KEY_ID: "${BIGCAPITAL_S3_ACCESS_KEY_ID}"
+                S3_SECRET_ACCESS_KEY: "${BIGCAPITAL_S3_SECRET_ACCESS_KEY}"
+                EXCHANGE_RATE_SERVICE: allratestoday
+                CLICKHOUSE_ENABLED: "false"
+                # Cloud free-tier cap; raise so self-hosted is never limited
+                # if the check applies outside Cloud.
+                SUBSCRIPTION_FREE_TRANSACTIONS_LIMIT: "1000000"
+                THROTTLE_GLOBAL_TTL: "60000"
+                THROTTLE_GLOBAL_LIMIT: "300"
+                THROTTLE_AUTH_TTL: "60000"
+                THROTTLE_AUTH_LIMIT: "30"
+                # Optional, unset: MAIL_HOST/MAIL_USERNAME/MAIL_PASSWORD/
+                # MAIL_PORT/MAIL_SECURE/MAIL_FROM_NAME/MAIL_FROM_ADDRESS,
+                # GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET, PLAID_*,
+                # OPENAI_API_KEY (AI_ASSISTANT_ENABLED), STRIPE_*.
+          containers:
+            server:
+              enabled: true
+              primary: true
+              imageSelector: serverImage
+              probes:
+                liveness:
+                  enabled: true
+                  type: tcp
+                  port: 3000
+                readiness:
+                  enabled: true
+                  type: tcp
+                  port: 3000
+                startup:
+                  enabled: true
+                  type: tcp
+                  port: 3000
+              env: *serverEnv
+
+
+      gotenberg:
+        enabled: true
+        type: Deployment
+        replicas: 1
+        podSpec:
+          containers:
+            gotenberg:
+              enabled: true
+              primary: true
+              imageSelector: gotenbergImage
+              probes:
+                liveness:
+                  enabled: true
+                  type: tcp
+                  port: 3000
+                readiness:
+                  enabled: true
+                  type: tcp
+                  port: 3000
+                startup:
+                  enabled: true
+                  type: tcp
+                  port: 3000
+
+      garage:
+        enabled: true
+        type: Deployment
+        replicas: 1
+        strategy: Recreate
+        podSpec:
+          containers:
+            garage:
+              enabled: true
+              primary: true
+              imageSelector: garageImage
+              probes:
+                liveness:
+                  enabled: true
+                  type: tcp
+                  port: 3900
+                readiness:
+                  enabled: true
+                  type: tcp
+                  port: 3900
+                startup:
+                  enabled: true
+                  type: tcp
+                  port: 3900
+              env:
+                GARAGE_CONFIG_FILE: /etc/garage.toml
+                GARAGE_RPC_SECRET: "${BIGCAPITAL_GARAGE_RPC_SECRET}"
+                GARAGE_ADMIN_TOKEN: "${BIGCAPITAL_GARAGE_ADMIN_TOKEN}"
+
+    # TrueCharts common-2026 universal dependencies
+    # (https://truecharts.org/news/truecharts/common-2026/#dependencies).
+    # Credentials are generated by the chart into <release>-mariadbcreds /
+    # <release>-valkeycreds secrets; no DB passwords in cluster-secrets.
+    dependencies:
+      mariadb:
+        enabled: true
+        depconfig:
+          mariadbUsername: bigcapital
+          mariadbDatabase: bigcapital_system
+      valkey:
+        enabled: true

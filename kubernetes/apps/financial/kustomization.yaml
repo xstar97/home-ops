@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - wallos/ks.yaml
   - actual/ks.yaml
+  - bigcapital/ks.yaml
   #- fireflyiii/ks.yaml
