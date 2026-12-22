@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json",
   "name": "TalosCluster",
-  "image": "oci.trueforge.org/containerforge/devcontainer:4.4.0@sha256:3a58ed678c655287c687afe7619daa1c929bc7781d6a5b6f41b91e67e9b285fc",
+  "image": "oci.trueforge.org/containerforge/devcontainer:4.4.0@sha256:ff72e1e4e5953203f1be04905cfc05b8be28ab03aac806cc1f3f23127874943d",
   "runArgs": [
     "--name=devcontainer",
     "--security-opt=seccomp=unconfined",
