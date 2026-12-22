@@ -1,14 +1,6 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
 # Bigcapital self-hosted (https://github.com/bigcapitalhq/bigcapital).
-# One app-template release mirroring upstream docker-compose.prod.yml:
-#   workloads: main (webapp) / server (API) / gotenberg (PDF) / garage (S3 attachments)
-#   TrueCharts dependencies (common-2026): mariadb + valkey (replaces redis)
-# Upstream routes with Envoy: /api -> server:3000, / -> webapp:80.
-# Here the nginx ingress does the same split (see ingress.main paths + overrideService).
-# ClickHouse is intentionally omitted: upstream CLICKHOUSE_ENABLED=false by default.
-# Secrets come from Flux postBuild substitution (${...}); see README for the list to add
-# to cluster-secrets.sops.yaml. Never put real values in this file.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -29,29 +21,25 @@ spec:
       group: financial
     global:
       stopAll: false
-      # Dependency PVCs (mariadb/valkey) inherit these; chart default is 100Gi each.
-      fallbackDefaults:
-        pvcSize: 5Gi
-        vctSize: 5Gi
 
     # Primary image = webapp. Upstream only publishes :latest for webapp/server
     # (compose uses latest + watchtower); pin a digest here once deployed if desired.
     image:
-      repository: bigcapitalhq/webapp
+      repository: ghcr.io/bigcapitalhq/bigcapital/webapp
       pullPolicy: IfNotPresent
-      tag: latest
+      tag: v0.25.58@sha256:3b196f9bad43cbe347b43a3d44ff4e3855d0b4426a8e50233e07a189bf9531a0
     serverImage:
-      repository: bigcapitalhq/server
+      repository: ghcr.io/bigcapitalhq/bigcapital/server
       pullPolicy: IfNotPresent
-      tag: latest
+      tag: v0.25.58@sha256:5bf61c24b8904c3f72661c603c27f4cceb96307dcc08d903b648a6a3e303c763
     gotenbergImage:
       repository: gotenberg/gotenberg
       pullPolicy: IfNotPresent
-      tag: "7"
+      tag: 9.16.0@sha256:bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d
     garageImage:
       repository: dxflrs/garage
       pullPolicy: IfNotPresent
-      tag: v1.3.1
+      tag: v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
 
     securityContext:
       container:
@@ -70,7 +58,6 @@ spec:
             targetSelector: main
             protocol: http
             port: 80
-            targetPort: 80
       server:
         enabled: true
         type: ClusterIP
@@ -81,7 +68,6 @@ spec:
             targetSelector: server
             protocol: http
             port: 3000
-            targetPort: 3000
       gotenberg:
         enabled: true
         type: ClusterIP
@@ -92,7 +78,6 @@ spec:
             targetSelector: gotenberg
             protocol: http
             port: 3000
-            targetPort: 3000
       garage:
         enabled: true
         type: ClusterIP
@@ -103,13 +88,11 @@ spec:
             targetSelector: garage
             protocol: http
             port: 3900
-            targetPort: 3900
           admin:
             enabled: true
             targetSelector: garage
             protocol: http
             port: 3903
-            targetPort: 3903
 
     ingress:
       main:
@@ -159,7 +142,6 @@ spec:
       garage-data:
         enabled: true
         type: pvc
-        size: 5Gi
         targetSelector:
           garage:
             garage:
@@ -390,6 +372,6 @@ spec:
         enabled: true
         depconfig:
           mariadbUsername: bigcapital
-          mariadbDatabase: bigcapital_system
+          mariadbDatabase: bigcapital
       valkey:
         enabled: true
