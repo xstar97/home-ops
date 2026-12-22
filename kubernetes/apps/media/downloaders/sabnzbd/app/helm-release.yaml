@@ -28,6 +28,8 @@ spec:
               env:
                 SABNZBD__HOST_WHITELIST_ENTRIES: "sabd.${DOMAIN_2}"
                 # SABNZBD__PORT: "{{ .Values.service.main.ports.main.port }}"
+                SABNZBD__VERIFY_XFF_HEADER: "1"
+                SABNZBD__XFF_TRUSTED_HOSTS: "{SVCNET}"
             exportarr:
               env:
                 URL: http://sabnzbd.sabnzbd.svc.cluster.local:10097
