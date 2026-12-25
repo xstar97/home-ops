@@ -25,7 +25,10 @@ services:
       NEKO_SERVER_PATH_PREFIX: "/"
       NEKO_SERVER_METRICS: true
       NEKO_SERVER_CORS: "*"
+      NEKO_WEBRTC_UDPMUX: "52100"
+      NEKO_WEBRTC_TCPMUX: "52100"
       NEKO_WEBRTC_NAT1TO1: "${SEB_IP}"
+      # NEKO_MEMBER_PROVIDER: "noauth"
     volumes:
       - ${BASE_DOCKER_DATA_DIR}/neko/profile:/home/neko/.config/google-chrome
       - ${BASE_DOCKER_DATA_DIR}/neko/downloads:/home/neko/Downloads
