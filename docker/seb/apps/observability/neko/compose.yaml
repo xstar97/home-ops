@@ -1,0 +1,52 @@
+x-healthcheck: &healthcheck
+  test: curl -f http://localhost:8080/ || exit 1
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 15s
+
+services:
+  neko:
+    image: ghcr.io/m1k1o/neko/google-chrome:3.2.0@sha256:0609ca9ec35a2745a189b3b4934ea609f71feb12a1a67c33df65f556599c7a7f
+    container_name: neko
+    restart: on-failure
+    networks:
+      - network_internal
+    expose:
+      - "8080"
+    ports:
+      - "52100:52100"
+      - "52100:52100/udp"
+    shm_size: "2gb"
+    healthcheck: *healthcheck
+    environment:
+      TZ: America/New_York
+      NEKO_MEMBER_PROVIDER: "noauth"
+      NEKO_WEBRTC_TCPMUX: "52100"
+      NEKO_WEBRTC_UDPMUX: "52100"
+      # your LAN, uncomment this with the server's LAN IP:
+      # NEKO_WEBRTC_NAT1TO1: "192.168.1.100"
+    volumes:
+      - ${BASE_DOCKER_DATA_DIR}/neko/profile:/home/neko/.config/google-chrome
+      - ${BASE_DOCKER_DATA_DIR}/neko/downloads:/home/neko/Downloads
+      - ./configs/policies.json:/etc/opt/chrome/policies/managed/policies.json:ro
+    labels:
+      traefik.enable: true
+      traefik.http.routers.neko.rule: Host(`neko.${BASE_DOMAIN_0}`)
+      traefik.http.services.neko.loadbalancer.server.port: 8080
+      traefik.http.routers.neko.entrypoints: websecure
+      traefik.http.routers.neko.tls: true
+      traefik.http.routers.neko.tls.certResolver: cf
+      traefik.http.routers.neko.middlewares: error-pages-middleware
+      homepage.group: Networking
+      homepage.name: Neko
+      homepage.icon: neko.png
+      homepage.href: https://neko.${BASE_DOMAIN_0}
+      homepage.description: Virtual browser
+      # Register dashboard DNS record with AdGuard.
+      adguard.dns: "seb.local"
+networks:
+  network_internal:
+    external: true
+  internal:
+    driver: bridge
