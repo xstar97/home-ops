@@ -21,11 +21,15 @@ services:
     healthcheck: *healthcheck
     environment:
       TZ: America/New_York
+      NEKO_BIND: ":8080"
+      NEKO_NAT1TO1: "0.0.0.0"
+      NEKO_PATH_PREFIX: "/"
       NEKO_MEMBER_PROVIDER: "noauth"
       NEKO_WEBRTC_TCPMUX: "52100"
       NEKO_WEBRTC_UDPMUX: "52100"
+      NEKO_CORS: "*"
       # your LAN, uncomment this with the server's LAN IP:
-      # NEKO_WEBRTC_NAT1TO1: "192.168.1.100"
+      # NEKO_WEBRTC_NAT1TO1: "${SEB_IP}"
     volumes:
       - ${BASE_DOCKER_DATA_DIR}/neko/profile:/home/neko/.config/google-chrome
       - ${BASE_DOCKER_DATA_DIR}/neko/downloads:/home/neko/Downloads
