@@ -4,7 +4,6 @@ reference: main
 working_dir: ./docker/.doco-cd
 compose_files:
   - compose.yaml
-force_recreate: true
 timeout: 120
 ---
 # yaml-language-server: $schema=https://doco.cd/latest/schemas/deploy.schema.json
@@ -17,9 +16,10 @@ auto_discovery:
 env_files:
   - ../../../../secrets.enc.env
   - ../../../../base.enc.env
-force_recreate: true
 reconciliation:
   enabled: true
+  events:
+    - unhealthy
 ---
 # yaml-language-server: $schema=https://doco.cd/latest/schemas/deploy.schema.json
 name: nas
@@ -32,6 +32,7 @@ auto_discovery:
 env_files:
   - ../../../secrets.enc.env
   - ../../../base.enc.env
-force_recreate: true
 reconciliation:
   enabled: true
+  events:
+    - unhealthy
