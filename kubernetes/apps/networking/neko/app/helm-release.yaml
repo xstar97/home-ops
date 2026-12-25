@@ -1,0 +1,94 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/trueforge-org/websites/refs/heads/main/truecharts/public/schemas/helm-release/32.8.5.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: neko
+  namespace: neko
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: neko
+      version: 13.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    gatus:
+      group: networking
+    global:
+      stopAll: false
+    credentials:
+      cf-restic:
+        bucket: "${CF_S3_RESTIC_BUCKET}-neko"
+      rfs-restic:
+        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-neko"
+    neko:
+      auth:
+        user_pass: ""
+        admin_pass: ""
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              imageSelector: chromeImage
+              env:
+                NEKO_MEMBER_PROVIDER: "noauth"
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: "internal"
+        hosts:
+          - host: neko.${DOMAIN_2}
+            paths:
+              - path: /
+                pathType: Prefix
+        integrations:
+          nginx:
+            enabled: true
+          homepage:
+            enabled: true
+            group: "Networking"
+          certManager:
+            enabled: true
+            certificateIssuer: general-le-prod
+    configmap:
+      policy:
+        enabled: true
+        data:
+          policies.json: |
+            {
+            "DefaultCookiesSetting": 1,
+            "RestoreOnStartup": 1,
+            "ExtensionInstallForcelist": [
+              "jnakhhjmpmoohbjgfccbccfoifnmbdjd;https://clients2.google.com/service/update2/crx"
+            ]
+            }
+    persistence:
+      profile:
+        enabled: true
+        mountPath: /home/neko/.config/google-chrome
+        volsync:
+          - name: profile
+            type: restic
+            credentials: cf-restic
+            dest:
+              enabled: true
+            src:
+              enabled: true
+      policy:
+        enabled: true
+        type: configmap
+        objectName: policy
+        mountPath: /etc/opt/chrome/policies/managed/policies.json
+        subPath: policies.json
+        readOnly: true
+      shm:
+        enabled: true
+        type: emptyDir
+        medium: Memory
+        size: "2Gi"
+        mountPath: /dev/shm
