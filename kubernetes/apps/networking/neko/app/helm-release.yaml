@@ -20,11 +20,6 @@ spec:
       group: networking
     global:
       stopAll: false
-    credentials:
-      cf-restic:
-        bucket: "${CF_S3_RESTIC_BUCKET}-neko"
-      rfs-restic:
-        bucket: "${RUSTFS_S3_RESTIC_BUCKET}-neko"
     neko:
       auth:
         user_pass: ""
