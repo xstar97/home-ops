@@ -38,7 +38,7 @@ spec:
     image:
       repository: anoddname/streamrip-web-gui
       pullPolicy: IfNotPresent
-      tag: latest@sha256:254d06113bd1276dd81f8d2950ba1c4f05c4d7547d3d0b77e9ffa41fb5f0188b
+      tag: latest@sha256:e7b980161065ec0e8a82ef34e3088f7b9f4f1485c9c0f111a225aa43e315425a
     securityContext:
       container:
         readOnlyRootFilesystem: false
