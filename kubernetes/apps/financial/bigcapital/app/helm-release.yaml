@@ -31,7 +31,7 @@ spec:
     serverImage:
       repository: ghcr.io/bigcapitalhq/bigcapital/server
       pullPolicy: IfNotPresent
-      tag: v0.25.58@sha256:5bf61c24b8904c3f72661c603c27f4cceb96307dcc08d903b648a6a3e303c763
+      tag: v0.25.59@sha256:eeba3d7fd3ea7e2054c3dc2715c57a393c0746a4cfee516e799338f1000fb91f
     gotenbergImage:
       repository: gotenberg/gotenberg
       pullPolicy: IfNotPresent
