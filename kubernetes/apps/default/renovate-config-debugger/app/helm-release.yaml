@@ -24,7 +24,7 @@ spec:
     image:
       repository: ghcr.io/secustor/renovate-config-debugger
       pullPolicy: IfNotPresent
-      tag: 0.17.0@sha256:c49b8eb08ec2cfc242f080a022ec44ca9e961f92e54295a0357627385edfadfb
+      tag: 0.24.0@sha256:b41f3dbba745f8a3104307ddf290de755b817e4e0e9d2c6a0a3e2d555191c53d
 
     securityContext:
       container:
