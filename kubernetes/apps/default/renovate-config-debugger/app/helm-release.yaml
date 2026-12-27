@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 22.2.0
+      version: 22.3.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -24,7 +24,7 @@ spec:
     image:
       repository: ghcr.io/secustor/renovate-config-debugger
       pullPolicy: IfNotPresent
-      tag: 0.17.0@sha256:c49b8eb08ec2cfc242f080a022ec44ca9e961f92e54295a0357627385edfadfb
+      tag: 0.25.0@sha256:9e2a198f3c3a44cde5b6d2c39647f2e5bde8cabcfeaba67fa07f53cbb8fb7cc0
 
     securityContext:
       container:

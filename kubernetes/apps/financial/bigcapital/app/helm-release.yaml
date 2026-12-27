@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 22.2.0
+      version: 22.3.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -27,7 +27,7 @@ spec:
     image:
       repository: ghcr.io/bigcapitalhq/bigcapital/webapp
       pullPolicy: IfNotPresent
-      tag: v0.25.58@sha256:3b196f9bad43cbe347b43a3d44ff4e3855d0b4426a8e50233e07a189bf9531a0
+      tag: v0.25.60@sha256:3de6cf85a0765556eaca4296a0733bd12c04c70d43e6ea4a2d0b084f785ef820
     serverImage:
       repository: ghcr.io/bigcapitalhq/bigcapital/server
       pullPolicy: IfNotPresent
@@ -35,7 +35,7 @@ spec:
     gotenbergImage:
       repository: gotenberg/gotenberg
       pullPolicy: IfNotPresent
-      tag: 9.16.0@sha256:bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d
+      tag: 9.17.1@sha256:8772395cc48750c25e42b6b7bc0285bc0b10778a559f55b20d8590c33c6c9277
     garageImage:
       repository: dxflrs/garage
       pullPolicy: IfNotPresent
