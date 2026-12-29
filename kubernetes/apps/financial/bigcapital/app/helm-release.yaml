@@ -27,7 +27,7 @@ spec:
     image:
       repository: ghcr.io/bigcapitalhq/bigcapital/webapp
       pullPolicy: IfNotPresent
-      tag: v0.25.60@sha256:3de6cf85a0765556eaca4296a0733bd12c04c70d43e6ea4a2d0b084f785ef820
+      tag: v0.25.61@sha256:ebe9186c2c7c7d00c635c8e28b456eb5bd5757875eac908e38b827cd0aa3b86e
     serverImage:
       repository: ghcr.io/bigcapitalhq/bigcapital/server
       pullPolicy: IfNotPresent
