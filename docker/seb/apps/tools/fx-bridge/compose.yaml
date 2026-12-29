@@ -1,6 +1,6 @@
 services:
   fx-bridge:
-    image: python:3.15-alpine
+    image: python:3.13-alpine
     container_name: fx-bridge
     restart: unless-stopped
     command: ["python3", "/app/server.py"]
@@ -10,5 +10,6 @@ services:
       FX_PORT: "8791"
     volumes:
       - ./server.py:/app/server.py:ro
+      - ./fx.html:/app/fx.html:ro
     ports:
       - "8791:8791"
