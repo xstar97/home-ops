@@ -52,8 +52,9 @@ spec:
                 # Full Postgres DSN (preferred for Postgres)
                 QUI__DATABASE_DSN:
                   secretKeyRef:
-                    name: cnpg-main-urls
-                    key: std
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: url
                 # QUI__DATABASE_HOST: localhost           # Postgres host when not using DATABASE_DSN
                 # QUI__DATABASE_PORT: 5432                # Postgres port when not using DATABASE_DSN
                 # QUI__DATABASE_USER: ...                 # Postgres user when not using DATABASE_DSN
