@@ -84,6 +84,14 @@ class Handler(BaseHTTPRequestHandler):
             EVENTS.append(ev)
             del EVENTS[:-MAX_EVENTS]
             return self._send(200, json.dumps({"ok": True, "event": ev}))
+        if parsed.path in ("/fx", "/fx.html"):
+            import os.path
+            fx_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fx.html")
+            try:
+                with open(fx_path, "rb") as fh:
+                    return self._send(200, fh.read(), "text/html")
+            except OSError:
+                return self._send(404, "fx.html not deployed", "text/plain")
         if parsed.path == "/poll":
             try:
                 since = int((qs.get("since") or ["0"])[0])

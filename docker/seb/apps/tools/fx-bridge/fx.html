@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Whatnot Stream FX</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0;
+        width: 100%; height: 100%;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      #stage {
+        position: fixed; inset: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      #fxCanvas {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
+        z-index: 60;
+      }
+
+      /* ---------- Startup hint: visible ~15s, then gone forever ---------- */
+      #hint {
+        position: absolute;
+        top: 1.4%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 90;
+        background: rgba(12, 12, 18, 0.62);
+        color: #fff;
+        font-size: clamp(10px, 1.35vw, 15px);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-align: center;
+        line-height: 1.55;
+        padding: 0.55em 1.1em;
+        border-radius: 18px;
+        width: max-content;
+        max-width: 94vw;
+        white-space: normal;
+        pointer-events: none;
+        animation: hintLife 15s linear forwards;
+      }
+      #hint b { color: #ffd166; font-weight: 800; }
+      #hint .sub { display: block; font-weight: 500; font-size: 0.85em; opacity: 0.75; }
+      @keyframes hintLife {
+        0%, 88% { opacity: 0.92; }
+        100% { opacity: 0; visibility: hidden; }
+      }
+
+      /* ---------- Name entry (only visible while typing a name) ---------- */
+      #nameBox {
+        position: absolute;
+        left: 50%;
+        bottom: 36%;
+        transform: translateX(-50%) translateY(10px);
+        z-index: 95;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.6em;
+        max-width: 94vw;
+        background: rgba(12, 12, 20, 0.88);
+        border: 2px solid rgba(255, 209, 102, 0.85);
+        border-radius: 24px;
+        padding: 0.5em 0.7em 0.5em 1.1em;
+        box-shadow: 0 10px 34px rgba(0,0,0,0.45);
+      }
+      #nameBox.show { display: flex; animation: nameIn 0.18s ease; }
+      @keyframes nameIn {
+        from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+        to { opacity: 1; transform: translateX(-50%) translateY(0); }
+      }
+      #nameBox label {
+        color: #ffd166;
+        font-size: clamp(13px, 1.5vw, 17px);
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      #nameBox input {
+        background: rgba(255,255,255,0.12);
+        border: none;
+        outline: none;
+        color: #fff;
+        font: inherit;
+        font-size: clamp(14px, 1.6vw, 18px);
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.35em 0.8em;
+        width: min(13em, 58vw);
+        min-height: 2.2rem;
+      }
+      #nameBox input::placeholder { color: rgba(255,255,255,0.45); font-weight: 500; }
+      #nameBox .enterHint {
+        color: rgba(255,255,255,0.65);
+        font-size: clamp(11px, 1.2vw, 13px);
+        font-weight: 600;
+        white-space: nowrap;
+        padding-right: 0.4em;
+      }
+
+      /* ---------- Door (bottom-left, only appears during a spawn) ---------- */
+      #doorWrap {
+        position: absolute;
+        left: 2.2%;
+        bottom: 0;
+        width: clamp(86px, 13.5vw, 160px);
+        aspect-ratio: 100 / 142;
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+        perspective: 700px;
+      }
+      #doorWrap.active { opacity: 1; }
+      #doorShake { position: absolute; inset: 0; }
+      #doorWrap.kick #doorShake { animation: doorShake 0.34s ease-in-out; }
+      @keyframes doorShake {
+        0%, 100% { transform: translate(0,0) rotate(0deg); }
+        20% { transform: translate(-4px, 1px) rotate(-1.4deg); }
+        40% { transform: translate(4px, -1px) rotate(1.2deg); }
+        60% { transform: translate(-3px, 0) rotate(-0.8deg); }
+        80% { transform: translate(2px, 0) rotate(0.5deg); }
+      }
+      .door-light {
+        position: absolute;
+        left: 4%; right: 4%; top: 3%; bottom: 3%;
+        background: radial-gradient(ellipse at 50% 55%, #fff3c4 0%, #ffd166 45%, #ff9f43 78%, rgba(255,159,67,0.25) 100%);
+        border-radius: 4px;
+        opacity: 0;
+        transition: opacity 0.22s ease;
+      }
+      #doorWrap.open .door-light { opacity: 1; transition-duration: 0.1s; }
+      #doorWrap.kick.open .door-light { transition-duration: 0.03s; }
+      .door-frame {
+        position: absolute; inset: 0;
+        border: clamp(5px, 0.8vw, 9px) solid #6d4c2f;
+        border-bottom-width: clamp(7px, 1vw, 12px);
+        border-radius: 10px 10px 2px 2px;
+        background: rgba(40, 24, 12, 0.9);
+        box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35);
+      }
+      .door-panel {
+        position: absolute;
+        left: 4%; top: 3%;
+        width: 92%; height: 94%;
+        background: linear-gradient(160deg, #a4713e 0%, #8a5a2e 55%, #774c24 100%);
+        border-radius: 6px 6px 1px 1px;
+        box-shadow: inset 0 0 0 3px rgba(60,36,14,0.55), inset 0 -18px 0 rgba(0,0,0,0.12);
+        transform-origin: left center;
+        transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.5, 1);
+      }
+      .door-panel::before {
+        content: "";
+        position: absolute;
+        left: 12%; right: 12%; top: 9%;
+        height: 36%;
+        border: 3px solid rgba(60,36,14,0.5);
+        border-radius: 4px;
+      }
+      .door-panel::after {
+        content: "";
+        position: absolute;
+        left: 12%; right: 12%; bottom: 9%;
+        height: 36%;
+        border: 3px solid rgba(60,36,14,0.5);
+        border-radius: 4px;
+      }
+      .door-knob {
+        position: absolute;
+        right: 9%; top: 52%;
+        width: 11%; aspect-ratio: 1;
+        background: radial-gradient(circle at 35% 35%, #ffe9a8, #d9a441 60%, #9c7422);
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        z-index: 2;
+      }
+      #doorWrap.open .door-panel { transform: rotateY(-102deg); }
+      #doorWrap.kick .door-panel { transition-duration: 0.12s; }
+      #doorWrap.kick.open .door-panel { transform: rotateY(-118deg); }
+      .door-step {
+        position: absolute;
+        left: -6%; right: -6%; bottom: -1%;
+        height: 6%;
+        background: rgba(0,0,0,0.35);
+        border-radius: 50%;
+        filter: blur(2px);
+      }
+
+      /* dust / star burst bits */
+      .burst-bit {
+        position: absolute;
+        z-index: 55;
+        pointer-events: none;
+        border-radius: 50%;
+        animation: burstFly 0.6s ease-out forwards;
+      }
+      .burst-bit.star { border-radius: 2px; }
+      @keyframes burstFly {
+        0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(var(--rot)); opacity: 0; }
+      }
+
+      /* ---------- Characters ---------- */
+      #crowd { position: absolute; inset: 0; pointer-events: none; }
+      .char {
+        position: absolute;
+        width: clamp(62px, 10.5vw, 122px);
+        opacity: 0;
+        transition: left 0.9s cubic-bezier(0.45, 0.05, 0.35, 1), bottom 0.9s cubic-bezier(0.45, 0.05, 0.35, 1), opacity 0.3s ease;
+        will-change: left, bottom;
+      }
+      .char.visible { opacity: 1; }
+      .char.fading { opacity: 0 !important; transition: opacity 0.28s ease; }
+      .char-body { position: relative; animation: none; }
+      .char.idling .char-body { animation: bob var(--bobDur, 2.2s) ease-in-out infinite alternate; }
+      @keyframes bob {
+        from { transform: translateY(0); }
+        to { transform: translateY(-4.5%); }
+      }
+      .char.walking .char-body { animation: waddle 0.22s ease-in-out infinite alternate; }
+      @keyframes waddle {
+        from { transform: rotate(-5deg) translateY(0); }
+        to { transform: rotate(5deg) translateY(-5%); }
+      }
+      .char.hop-in .char-body { animation: hopIn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+      @keyframes hopIn {
+        0% { transform: translateY(16%) scale(0.7); }
+        55% { transform: translateY(-14%) scale(1.05); }
+        100% { transform: translateY(0) scale(1); }
+      }
+      .char.posing .char-body { animation: poseBounce 0.32s ease-in-out 3 alternate; }
+      @keyframes poseBounce {
+        from { transform: scale(1) translateY(0); }
+        to { transform: scale(1.1) translateY(-6%); }
+      }
+      .char svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .char .eyes {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink var(--blinkDur, 4.2s) ease-in-out infinite;
+        animation-delay: var(--blinkDelay, 0s);
+      }
+      @keyframes blink {
+        0%, 91%, 100% { transform: scaleY(1); }
+        94.5% { transform: scaleY(0.08); }
+      }
+      .char .arm {
+        transform-box: fill-box;
+        transform-origin: 20% 90%;
+      }
+      .char.waving .arm { animation: waveArm 0.32s ease-in-out 4 alternate; }
+      @keyframes waveArm {
+        from { transform: rotate(6deg); }
+        to { transform: rotate(-52deg); }
+      }
+      .char.posing .arm { transform: rotate(-125deg); }
+
+      .char .tags {
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        margin-bottom: 4px;
+        width: max-content;
+        max-width: 260%;
+      }
+      .name-label {
+        background: rgba(10, 10, 16, 0.68);
+        color: #fff;
+        font-size: clamp(10px, 1.25vw, 14px);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        padding: 0.22em 0.65em;
+        border-radius: 999px;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+      }
+      .givvy-tag {
+        display: none;
+        background: linear-gradient(180deg, #ffe066, #ffb703);
+        color: #4a2c00;
+        border: 2px solid #7a4d00;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        border-radius: 999px;
+        white-space: nowrap;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+        transition: font-size 0.55s ease, padding 0.55s ease, transform 0.55s ease;
+      }
+      .givvy-tag.small {
+        display: block;
+        font-size: clamp(9px, 1.15vw, 13px);
+        padding: 0.18em 0.7em;
+        transform: rotate(-3deg);
+      }
+      .givvy-tag.big {
+        display: block;
+        font-size: clamp(26px, 3.6vw, 42px);
+        padding: 0.12em 0.55em;
+        transform: rotate(-4deg) scale(1);
+        animation: givvyPop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+      }
+      @keyframes givvyPop {
+        0% { transform: rotate(-4deg) scale(0.2); opacity: 0; }
+        100% { transform: rotate(-4deg) scale(1); opacity: 1; }
+      }
+
+      /* ---------- Greeter (H: hi + wave, then gone) ---------- */
+      .char.greeter-char {
+        transition: left 0.45s cubic-bezier(0.45, 0.05, 0.35, 1), bottom 0.45s cubic-bezier(0.45, 0.05, 0.35, 1), opacity 0.28s ease;
+        z-index: 35;
+      }
+      .char.greeter-char.waving .arm { animation: waveArm 0.26s ease-in-out 6 alternate; }
+      .speech-bubble {
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        margin-bottom: 10px;
+        transform: translateX(-32%) translateY(6px) scale(0.55);
+        transform-origin: 30% 100%;
+        background: #ffffff;
+        color: #201a12;
+        border: 2.5px solid #201a12;
+        font-size: clamp(15px, 1.9vw, 22px);
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        line-height: 1.15;
+        padding: 0.28em 0.65em;
+        border-radius: 16px;
+        white-space: nowrap;
+        max-width: 280%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 0 5px 16px rgba(0,0,0,0.35);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .speech-bubble.show {
+        opacity: 1;
+        animation: bubblePop 0.32s cubic-bezier(0.3, 1.7, 0.5, 1) forwards;
+      }
+      @keyframes bubblePop {
+        0% { transform: translateX(-32%) translateY(6px) scale(0.55); opacity: 0; }
+        100% { transform: translateX(-32%) translateY(0) scale(1); opacity: 1; }
+      }
+      .speech-bubble::after {
+        content: "";
+        position: absolute;
+        left: 32%;
+        bottom: -8px;
+        width: 12px;
+        height: 12px;
+        background: #ffffff;
+        border-right: 2.5px solid #201a12;
+        border-bottom: 2.5px solid #201a12;
+        transform: rotate(45deg) skew(8deg, 8deg);
+        border-bottom-right-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="crowd"></div>
+
+      <div id="doorWrap" aria-hidden="true">
+        <div id="doorShake">
+          <div class="door-frame">
+            <div class="door-light"></div>
+            <div class="door-panel"><div class="door-knob"></div></div>
+          </div>
+          <div class="door-step"></div>
+        </div>
+      </div>
+
+      <canvas id="fxCanvas"></canvas>
+
+      <div id="nameBox">
+        <label for="nameInput">Viewer name</label>
+        <input id="nameInput" type="text" maxlength="24" placeholder="type a username…" autocomplete="off" />
+        <span class="enterHint">Enter = spawn · Esc = cancel</span>
+      </div>
+
+      <div id="hint">
+        <b>F</b> Fireworks &nbsp;·&nbsp; <b>C</b> Confetti &nbsp;·&nbsp; <b>D</b> New buddy &nbsp;·&nbsp; <b>N</b> Named buddy &nbsp;·&nbsp; <b>H</b> Greeter (hi + wave) &nbsp;·&nbsp; <b>G</b> GIVVY &nbsp;·&nbsp; <b>X</b> Clear buddies
+        <span class="sub">Click the overlay once (Interact) so it has focus, then press a key</span>
+        <span class="sub">Bridge mode: joins, sales &amp; givvys also fire automatically when the relay is running</span>
+        <span class="sub" id="bridgeStatus">Bridge: not reached</span>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var stage = document.getElementById("stage");
+        var crowd = document.getElementById("crowd");
+        var doorWrap = document.getElementById("doorWrap");
+        var nameBox = document.getElementById("nameBox");
+        var nameInput = document.getElementById("nameInput");
+        var canvas = document.getElementById("fxCanvas");
+        var ctx = canvas.getContext("2d");
+
+        var MAX_CHARS = 12;
+        var PALETTE = [
+          { body: "#ffd166", dark: "#d9a441", belly: "#ffe9b0" },
+          { body: "#ff6b6b", dark: "#d64545", belly: "#ffc4c4" },
+          { body: "#4ecdc4", dark: "#2ea8a0", belly: "#c2f2ee" },
+          { body: "#6bcbff", dark: "#3d9bd6", belly: "#cdeffb" },
+          { body: "#95d86b", dark: "#6cb23f", belly: "#dcf5c6" },
+          { body: "#ff9fce", dark: "#d96ba6", belly: "#ffd9ec" },
+          { body: "#b8a7ff", dark: "#8b76e0", belly: "#e4ddff" },
+          { body: "#ffa26b", dark: "#d97c3a", belly: "#ffdfc4" }
+        ];
+        var FW_COLORS = ["#ffd166", "#ff5252", "#4fc3f7", "#69f0ae", "#fff176"];
+        var CONF_COLORS = ["#ffd166", "#ff5252", "#4fc3f7", "#69f0ae", "#ff9fce", "#b8a7ff", "#ffa26b"];
+
+        var chars = [];           // {el, bodyEl, tagEl, name, givvy, state}
+        var spawnCounter = 0;
+        var givvyChar = null;
+        var lastName = null;      // most recent name confirmed via the N flow
+        var lastNameAt = 0;
+        var nameOpen = false;
+
+        /* ================= Canvas sizing ================= */
+        var W = 0, H = 0;
+        function sizeCanvas() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth; H = window.innerHeight;
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          layoutCrowd(false);
+        }
+        window.addEventListener("resize", sizeCanvas);
+
+        /* ================= Door helpers ================= */
+        var doorTimers = [];
+        function doorLater(fn, ms) { doorTimers.push(setTimeout(fn, ms)); }
+        function doorShow(kick) {
+          doorWrap.classList.toggle("kick", !!kick);
+          doorWrap.classList.add("active");
+          // force reflow so the kick shake re-triggers
+          void doorWrap.offsetWidth;
+          requestAnimationFrame(function () { doorWrap.classList.add("open"); });
+        }
+        function doorHide(delay) {
+          doorLater(function () {
+            doorWrap.classList.remove("open");
+            doorLater(function () {
+              doorWrap.classList.remove("active", "kick");
+            }, 420);
+          }, delay || 0);
+        }
+        function doorPosition() {
+          var r = doorWrap.getBoundingClientRect();
+          var sr = stage.getBoundingClientRect();
+          return { left: r.left - sr.left, width: r.width, height: r.height };
+        }
+        function burstAt(x, y, count, colors, starChance) {
+          for (var i = 0; i < count; i++) {
+            var bit = document.createElement("div");
+            var isStar = Math.random() < starChance;
+            bit.className = "burst-bit" + (isStar ? " star" : "");
+            var size = 4 + Math.random() * 7;
+            bit.style.width = size + "px";
+            bit.style.height = (isStar ? size : size * 0.7) + "px";
+            bit.style.left = x + "px";
+            bit.style.top = y + "px";
+            bit.style.background = colors[Math.floor(Math.random() * colors.length)];
+            var ang = Math.random() * Math.PI * 2;
+            var dist = 26 + Math.random() * 62;
+            bit.style.setProperty("--dx", (Math.cos(ang) * dist) + "px");
+            bit.style.setProperty("--dy", (Math.sin(ang) * dist - 14) + "px");
+            bit.style.setProperty("--rot", (Math.random() * 260 - 130) + "deg");
+            stage.appendChild(bit);
+            (function (b) { setTimeout(function () { b.remove(); }, 700); })(bit);
+          }
+        }
+
+        /* ================= Character SVG ================= */
+        function charSVG(c) {
+          return '' +
+          '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<ellipse cx="34" cy="106" rx="13" ry="5.5" fill="' + c.dark + '"/>' +
+            '<ellipse cx="66" cy="106" rx="13" ry="5.5" fill="' + c.dark + '"/>' +
+            '<g class="arm">' +
+              '<ellipse cx="93" cy="66" rx="7.5" ry="15" fill="' + c.body + '" stroke="' + c.dark + '" stroke-width="2.5" transform="rotate(18 93 66)"/>' +
+            '</g>' +
+            '<path d="M50 8 C76 8 90 34 90 60 C90 88 73 102 50 102 C27 102 10 88 10 60 C10 34 24 8 50 8 Z" fill="' + c.body + '" stroke="' + c.dark + '" stroke-width="3"/>' +
+            '<ellipse cx="50" cy="76" rx="21" ry="19" fill="' + c.belly + '" opacity="0.85"/>' +
+            '<circle cx="29" cy="58" r="6.5" fill="#ff8fa3" opacity="0.55"/>' +
+            '<circle cx="71" cy="58" r="6.5" fill="#ff8fa3" opacity="0.55"/>' +
+            '<g class="eyes">' +
+              '<circle cx="38" cy="47" r="5.6" fill="#26221f"/>' +
+              '<circle cx="62" cy="47" r="5.6" fill="#26221f"/>' +
+              '<circle cx="40" cy="44.8" r="1.9" fill="#ffffff"/>' +
+              '<circle cx="64" cy="44.8" r="1.9" fill="#ffffff"/>' +
+            '</g>' +
+            '<path d="M42 60 Q50 67 58 60" fill="none" stroke="#26221f" stroke-width="3" stroke-linecap="round"/>' +
+          '</svg>';
+        }
+
+        /* ================= Crowd layout ================= */
+        function slotPos(i, el) {
+          var sr = stage.getBoundingClientRect();
+          var cw = el ? el.offsetWidth : 100;
+          var ch = el ? el.offsetHeight : 130;
+          var door = doorPosition();
+          var startX = door.left + door.width + sr.width * 0.035;
+          var cols = 6;
+          var col = i % cols;
+          var row = Math.floor(i / cols);
+          var usable = Math.max(0, sr.width - startX - cw - sr.width * 0.015);
+          var x = startX + (cols > 1 ? (usable * col) / (cols - 1) : 0);
+          var y = row === 0 ? 4 : ch * 0.94 + 12;
+          return { x: x, y: y, row: row };
+        }
+        function layoutCrowd(animate) {
+          chars.forEach(function (ch, i) {
+            if (ch.state === "entering") return;
+            var p = slotPos(i, ch.el);
+            if (!animate) {
+              var prev = ch.el.style.transition;
+              ch.el.style.transition = "none";
+              ch.el.style.left = p.x + "px";
+              ch.el.style.bottom = p.y + "px";
+              void ch.el.offsetWidth;
+              ch.el.style.transition = prev;
+            } else {
+              ch.el.style.left = p.x + "px";
+              ch.el.style.bottom = p.y + "px";
+            }
+            ch.el.style.zIndex = p.row === 0 ? 30 : 24;
+          });
+        }
+
+        /* ================= Spawn queue ================= */
+        var spawnQueue = [];
+        var doorBusy = false;
+        function queueSpawn(job) {
+          spawnQueue.push(job);
+          processQueue();
+        }
+        function processQueue() {
+          if (doorBusy || !spawnQueue.length) return;
+          doorBusy = true;
+          var job = spawnQueue.shift();
+          doSpawn(job, function () {
+            doorBusy = false;
+            processQueue();
+          });
+        }
+
+        function removeChar(ch, fast) {
+          var idx = chars.indexOf(ch);
+          if (idx >= 0) chars.splice(idx, 1);
+          if (givvyChar === ch) givvyChar = null;
+          ch.el.classList.add("fading");
+          setTimeout(function () { ch.el.remove(); }, fast ? 200 : 300);
+          layoutCrowd(true);
+        }
+
+        function demoteGivvy(ch) {
+          if (!ch) return;
+          ch.givvy = false;
+          ch.el.classList.remove("givvy");
+          if (ch.tagEl) { ch.tagEl.className = "givvy-tag"; ch.tagEl.style.display = "none"; }
+          if (givvyChar === ch) givvyChar = null;
+        }
+
+        function doSpawn(job, done) {
+          // Cap: replace the oldest character.
+          if (chars.length >= MAX_CHARS) removeChar(chars[0], true);
+
+          var colorSet = PALETTE[spawnCounter % PALETTE.length];
+          spawnCounter++;
+
+          var el = document.createElement("div");
+          el.className = "char";
+          var tags = document.createElement("div");
+          tags.className = "tags";
+          var tagEl = document.createElement("div");
+          tagEl.className = "givvy-tag";
+          tagEl.textContent = "GIVVY";
+          tagEl.style.display = "none";
+          tags.appendChild(tagEl);
+          if (job.name) {
+            var nameEl = document.createElement("div");
+            nameEl.className = "name-label";
+            nameEl.textContent = job.name;
+            tags.appendChild(nameEl);
+          }
+          var bodyEl = document.createElement("div");
+          bodyEl.className = "char-body";
+          bodyEl.innerHTML = charSVG(colorSet);
+          bodyEl.style.setProperty("--blinkDur", (3.4 + Math.random() * 2.4).toFixed(2) + "s");
+          bodyEl.style.setProperty("--blinkDelay", (Math.random() * 3).toFixed(2) + "s");
+          el.appendChild(tags);
+          el.appendChild(bodyEl);
+          crowd.appendChild(el);
+
+          var rec = { el: el, bodyEl: bodyEl, tagEl: tagEl, name: job.name || null, givvy: !!job.givvy, state: "entering" };
+          chars.push(rec);
+
+          if (job.givvy) {
+            if (givvyChar && givvyChar !== rec) demoteGivvy(givvyChar);
+            givvyChar = rec;
+            el.classList.add("givvy");
+          }
+
+          // Start hidden inside the doorway.
+          var door = doorPosition();
+          var startX = door.left + (door.width - el.offsetWidth) / 2;
+          el.style.left = startX + "px";
+          el.style.bottom = "2px";
+          el.style.zIndex = 15;
+
+          doorShow(job.givvy);
+
+          var openDelay = job.givvy ? 200 : 300;
+          setTimeout(function () {
+            el.classList.add("visible", "hop-in");
+            if (job.givvy) {
+              var dr = doorWrap.getBoundingClientRect();
+              var sr = stage.getBoundingClientRect();
+              burstAt(dr.left - sr.left + dr.width * 0.5, dr.top - sr.top + dr.height * 0.75, 14, ["#ffd166", "#fff3c4", "#c9a06a", "#ffb703"], 0.45);
+              el.classList.add("posing");
+              tagEl.style.display = "block";
+              tagEl.className = "givvy-tag big";
+            } else {
+              el.classList.add("waving");
+            }
+          }, openDelay);
+
+          doorHide(job.givvy ? 620 : 760);
+
+          var walkDelay = job.givvy ? 1250 : 780;
+          setTimeout(function () {
+            el.classList.remove("hop-in", "waving", "posing");
+            if (job.givvy) {
+              // Big GIVVY shrinks down to the permanent little tag.
+              tagEl.className = "givvy-tag small";
+              var r = el.getBoundingClientRect();
+              var sr2 = stage.getBoundingClientRect();
+              burstAt(r.left - sr2.left + r.width / 2, r.top - sr2.top + 6, 8, ["#ffd166", "#fff3c4", "#ffb703"], 0.6);
+            }
+            rec.state = "walking";
+            el.classList.add("walking");
+            layoutCrowd(true);
+            setTimeout(function () {
+              el.classList.remove("walking");
+              rec.state = "idle";
+              el.classList.add("idling");
+              bodyEl.style.setProperty("--bobDur", (1.9 + Math.random() * 0.9).toFixed(2) + "s");
+              done();
+            }, 920);
+          }, walkDelay);
+        }
+
+        /* ================= Greeter (H: hi + wave, then gone) ================= */
+        var greeterEl = null;
+        var greeterBusy = false;
+        var greeterQueue = [];   // bridge joins waiting their turn (max 4 pending)
+        var greeterTimers = [];
+        function greeterLater(fn, ms) { greeterTimers.push(setTimeout(fn, ms)); }
+        function clearGreeterTimers() {
+          greeterTimers.forEach(clearTimeout);
+          greeterTimers = [];
+        }
+        function playGreeter(name) {
+          greeterBusy = true;
+          // Restart cleanly if a greeter is already playing.
+          clearGreeterTimers();
+          if (greeterEl) { greeterEl.remove(); greeterEl = null; }
+          // Drop any pending door close so a stale timer can't shut the
+          // door mid-greeting, and start from a closed door panel.
+          doorTimers.forEach(clearTimeout);
+          doorTimers = [];
+          doorWrap.classList.remove("open");
+
+          var colorSet = PALETTE[spawnCounter % PALETTE.length];
+          spawnCounter++;
+
+          var el = document.createElement("div");
+          el.className = "char greeter-char";
+          var bubble = document.createElement("div");
+          bubble.className = "speech-bubble";
+          bubble.textContent = name ? ("Hi, " + name + "!") : "Hi!";
+          var bodyEl = document.createElement("div");
+          bodyEl.className = "char-body";
+          bodyEl.innerHTML = charSVG(colorSet);
+          bodyEl.style.setProperty("--blinkDur", (3.4 + Math.random() * 2.4).toFixed(2) + "s");
+          bodyEl.style.setProperty("--blinkDelay", (Math.random() * 3).toFixed(2) + "s");
+          el.appendChild(bubble);
+          el.appendChild(bodyEl);
+          crowd.appendChild(el);
+          greeterEl = el;
+
+          var door = doorPosition();
+          var startX = door.left + (door.width - el.offsetWidth) / 2;
+          var landX = door.left + door.width + Math.max(10, window.innerWidth * 0.015);
+          el.style.left = startX + "px";
+          el.style.bottom = "2px";
+          el.style.zIndex = 15;
+
+          doorShow(false);
+          doorHide(720);
+
+          // Pop out, hop to its spot beside the door, say hi and wave.
+          greeterLater(function () {
+            if (greeterEl !== el) return;
+            el.style.zIndex = 35;
+            el.classList.add("visible", "hop-in", "waving");
+            el.style.left = landX + "px";
+            el.style.bottom = "4px";
+            bubble.classList.add("show");
+          }, 260);
+
+          // Wave ends (~4 swings); hold about a second.
+          greeterLater(function () {
+            if (greeterEl !== el) return;
+            el.classList.remove("hop-in", "waving");
+          }, 1600);
+
+          // Hop back through the door and disappear for good.
+          greeterLater(function () {
+            if (greeterEl !== el) return;
+            bubble.classList.remove("show");
+            doorShow(false);
+            el.classList.add("walking");
+            greeterLater(function () {
+              if (greeterEl !== el) return;
+              el.style.left = startX + "px";
+              el.style.bottom = "2px";
+              el.style.zIndex = 15;
+            }, 180);
+          }, 2100);
+
+          greeterLater(function () {
+            if (greeterEl !== el) return;
+            el.classList.remove("walking");
+            el.classList.add("fading");
+            doorHide(60);
+          }, 2720);
+
+          greeterLater(function () {
+            if (greeterEl !== el) return;
+            el.remove();
+            greeterEl = null;
+            greeterBusy = false;
+            drainGreeterQueue();
+          }, 3050);
+        }
+
+        // Bridge greeters line up instead of interrupting each other.
+        // Pending queue is capped at 4; extra joins beyond that are dropped.
+        function queueGreeter(name) {
+          if (greeterBusy) {
+            if (greeterQueue.length < 4) greeterQueue.push(name);
+            return;
+          }
+          playGreeter(name);
+        }
+        function drainGreeterQueue() {
+          if (!greeterBusy && greeterQueue.length) {
+            playGreeter(greeterQueue.shift());
+          }
+        }
+
+        /* ================= Clear all (X) ================= */
+        function clearAll() {
+          if (!chars.length) return;
+          var leaving = chars.slice();
+          chars = [];
+          givvyChar = null;
+          doorShow(false);
+          var door = doorPosition();
+          leaving.forEach(function (ch, i) {
+            ch.state = "leaving";
+            ch.el.classList.remove("idling", "walking");
+            setTimeout(function () {
+              ch.el.style.left = (door.left + (door.width - ch.el.offsetWidth) / 2) + "px";
+              ch.el.style.bottom = "2px";
+              ch.el.style.zIndex = 15;
+              setTimeout(function () { ch.el.classList.add("fading"); }, 620);
+              setTimeout(function () { ch.el.remove(); }, 950);
+            }, i * 70);
+          });
+          doorHide(500 + leaving.length * 70);
+        }
+
+        /* ================= Fireworks + confetti (canvas) ================= */
+        var rockets = [], sparks = [], confetti = [];
+        var fwTimers = [];
+        var rafId = null;
+
+        function ensureLoop() {
+          if (rafId === null) rafId = requestAnimationFrame(tick);
+        }
+        function tick() {
+          ctx.clearRect(0, 0, W, H);
+          var i, p;
+          // rockets
+          for (i = rockets.length - 1; i >= 0; i--) {
+            var r = rockets[i];
+            r.y += r.vy;
+            if (Math.random() < 0.75) {
+              sparks.push({ x: r.x + (Math.random() - 0.5) * 3, y: r.y + 8, vx: (Math.random() - 0.5) * 0.5, vy: 1 + Math.random(), life: 1, decay: 0.05 + Math.random() * 0.04, size: 1.6, color: "#ffe9a8", trail: true });
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#fff3c4";
+            ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, Math.PI * 2); ctx.fill();
+            if (r.y <= r.targetY) { explode(r.x, r.y, r.color); rockets.splice(i, 1); }
+          }
+          // sparks
+          for (i = sparks.length - 1; i >= 0; i--) {
+            p = sparks[i];
+            p.x += p.vx; p.y += p.vy;
+            p.vy += p.trail ? 0.01 : 0.045;
+            p.vx *= 0.985; p.vy *= p.trail ? 0.96 : 0.985;
+            p.life -= p.decay;
+            if (p.life <= 0) { sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.max(p.life, 0);
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life + 0.4, 0, Math.PI * 2); ctx.fill();
+          }
+          // confetti
+          for (i = confetti.length - 1; i >= 0; i--) {
+            p = confetti[i];
+            p.x += p.vx + Math.sin(p.phase) * 1.1;
+            p.y += p.vy;
+            p.vy += 0.22;
+            p.vx *= 0.99;
+            p.phase += 0.12;
+            p.rot += p.rotV;
+            p.life -= 0.006;
+            if (p.y > H + 24 || p.life <= 0) { confetti.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, p.life + 0.25);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            if (p.circle) { ctx.beginPath(); ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2); ctx.fill(); }
+            else { ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64); }
+            ctx.restore();
+          }
+          ctx.globalAlpha = 1;
+          if (rockets.length || sparks.length || confetti.length) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, W, H);
+            rafId = null;
+          }
+        }
+        function explode(x, y, color) {
+          var n = 62 + Math.floor(Math.random() * 22);
+          for (var i = 0; i < n; i++) {
+            var ang = (i / n) * Math.PI * 2 + Math.random() * 0.15;
+            var sp = 2.2 + Math.random() * 4.6;
+            sparks.push({
+              x: x, y: y,
+              vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+              life: 1, decay: 0.011 + Math.random() * 0.012,
+              size: 2.1 + Math.random() * 1.6,
+              color: Math.random() < 0.72 ? color : FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)],
+              trail: false
+            });
+          }
+        }
+        function fireFireworks() {
+          fwTimers.forEach(clearTimeout);
+          fwTimers = [];
+          rockets = []; sparks = sparks.filter(function (s) { return false; });
+          var bursts = 4;
+          for (var i = 0; i < bursts; i++) {
+            (function (idx) {
+              fwTimers.push(setTimeout(function () {
+                var x = W * (0.12 + Math.random() * 0.76);
+                var targetY = H * (0.06 + Math.random() * 0.22);
+                rockets.push({
+                  x: x, y: H * 0.42, targetY: targetY,
+                  vy: -(H * 0.011 + Math.random() * H * 0.003),
+                  color: FW_COLORS[idx % FW_COLORS.length]
+                });
+                ensureLoop();
+              }, idx * 380));
+            })(i);
+          }
+        }
+        function fireConfetti() {
+          var cx = W / 2;
+          for (var i = 0; i < 95; i++) {
+            confetti.push({
+              x: cx + (Math.random() - 0.5) * W * 0.14,
+              y: H + 12,
+              vx: (Math.random() - 0.5) * 7.5,
+              vy: -(H * 0.016 + Math.random() * H * 0.011),
+              size: 7 + Math.random() * 8,
+              rot: Math.random() * Math.PI,
+              rotV: (Math.random() - 0.5) * 0.3,
+              phase: Math.random() * Math.PI * 2,
+              life: 1,
+              circle: Math.random() < 0.28,
+              color: CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)]
+            });
+          }
+          ensureLoop();
+        }
+
+        /* ================= Name entry ================= */
+        function openName() {
+          nameOpen = true;
+          nameInput.value = "";
+          nameBox.classList.add("show");
+          setTimeout(function () { nameInput.focus(); }, 30);
+        }
+        function closeName() {
+          nameOpen = false;
+          nameBox.classList.remove("show");
+          nameInput.blur();
+        }
+        nameInput.addEventListener("keydown", function (e) {
+          e.stopPropagation();
+          if (e.key === "Enter") {
+            var name = nameInput.value.trim().slice(0, 24);
+            closeName();
+            if (name) {
+              lastName = name;
+              lastNameAt = Date.now();
+              queueSpawn({ name: name, givvy: false });
+            }
+          } else if (e.key === "Escape") {
+            closeName();
+          }
+        });
+        nameInput.addEventListener("keyup", function (e) { e.stopPropagation(); });
+
+        /* ================= Bridge mode (relay polling) =================
+           GET {bridge}/poll?since=<lastId> every 1.5s ->
+             {"events": [{"id": n, "type": "...", "name": "..."}], "latest": n}
+           Base: ?bridge= param wins ("off" disables); over http/https the
+           page polls its own origin (served by the bridge itself); from
+           file: it falls back to the LAN relay address.
+           First successful poll only primes the cursor (backlog never plays).
+           Failures are silent except the startup hint's bridge status line;
+           keys are unaffected. */
+        var bridgeBase = (function () {
+          var param = null;
+          try { param = new URLSearchParams(window.location.search).get("bridge"); } catch (err) {}
+          if (param !== null) {
+            param = String(param).trim();
+            if (!param || param.toLowerCase() === "off") return null;
+            return param.replace(/\/+$/, "");
+          }
+          // Served by the bridge itself (or any http/https host): poll same-origin.
+          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            if (window.location.origin && window.location.origin !== "null") {
+              return window.location.origin;
+            }
+          }
+          // Loaded from a local file (OBS file source): fall back to the LAN relay.
+          return "http://10.0.0.102:8791";
+        })();
+        var bridgeLastId = 0;
+        var bridgePrimed = false;
+        var bridgeConnected = false;
+        function markBridgeConnected() {
+          if (bridgeConnected) return;
+          bridgeConnected = true;
+          var el = document.getElementById("bridgeStatus");
+          if (el) el.textContent = "Bridge: connected";
+        }
+
+        function handleBridgeEvent(ev) {
+          if (!ev) return;
+          var type = String(ev.type || "").toLowerCase();
+          var name = null;
+          if (ev.name != null && String(ev.name).trim() !== "") {
+            name = String(ev.name).trim().slice(0, 24);
+          }
+          if (type === "join") { queueGreeter(name); }
+          else if (type === "sale") { fireFireworks(); }
+          else if (type === "givvy") { queueSpawn({ name: name, givvy: true }); }
+          else if (type === "confetti") { fireConfetti(); }
+          else if (type === "clear") { clearAll(); }
+        }
+
+        function bridgeTick() {
+          var settled = false;
+          function done() {
+            if (settled) return;
+            settled = true;
+            setTimeout(bridgeTick, 1500);
+          }
+          try {
+            fetch(bridgeBase + "/poll?since=" + bridgeLastId, { cache: "no-store" })
+              .then(function (res) {
+                if (!res.ok) throw new Error("bridge " + res.status);
+                return res.json();
+              })
+              .then(function (data) {
+                markBridgeConnected();
+                var latest = (data && typeof data.latest === "number") ? data.latest : bridgeLastId;
+                if (!bridgePrimed) {
+                  // Skip whatever already happened before this page loaded.
+                  bridgePrimed = true;
+                  bridgeLastId = latest;
+                  return;
+                }
+                var events = (data && Array.isArray(data.events)) ? data.events.slice() : [];
+                events.sort(function (a, b) { return (a.id || 0) - (b.id || 0); });
+                events.forEach(function (ev) {
+                  if (typeof ev.id === "number" && ev.id <= bridgeLastId) return;
+                  handleBridgeEvent(ev);
+                  if (typeof ev.id === "number") bridgeLastId = ev.id;
+                });
+                if (latest > bridgeLastId) bridgeLastId = latest;
+              })
+              .catch(function () { /* silent: bridge may simply not be running */ })
+              .then(done, done);
+          } catch (err) {
+            done();
+          }
+        }
+        if (bridgeBase) setTimeout(bridgeTick, 1500);
+
+        /* ================= Keys ================= */
+        window.addEventListener("keydown", function (e) {
+          if (nameOpen) return; // typing goes to the input
+          if (e.repeat) return;
+          var k = (e.key || "").toLowerCase();
+          if (k === "f") { fireFireworks(); }
+          else if (k === "c") { fireConfetti(); }
+          else if (k === "d") { queueSpawn({ name: null, givvy: false }); }
+          else if (k === "g") {
+            var useName = null;
+            if (lastName && Date.now() - lastNameAt < 60000) { useName = lastName; lastName = null; }
+            queueSpawn({ name: useName, givvy: true });
+          }
+          else if (k === "h") {
+            var greetName = null;
+            if (lastName && Date.now() - lastNameAt < 60000) { greetName = lastName; lastName = null; }
+            playGreeter(greetName);
+          }
+          else if (k === "n") { openName(); }
+          else if (k === "x") { clearAll(); }
+          else { return; }
+          e.preventDefault();
+        });
+
+        // Clicking the overlay gives it keyboard focus in OBS Interact.
+        window.addEventListener("mousedown", function () {
+          if (!nameOpen) { try { window.focus(); } catch (err) {} }
+        });
+
+        // Hint removes itself from the DOM after its fade, so idle is truly empty.
+        setTimeout(function () {
+          var hint = document.getElementById("hint");
+          if (hint) hint.remove();
+        }, 15600);
+
+        sizeCanvas();
+      })();
+    </script>
+  </body>
+</html>
