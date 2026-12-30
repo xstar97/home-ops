@@ -1,0 +1,14 @@
+services:
+  fx-bridge:
+    image: python:3.13-alpine
+    container_name: fx-bridge
+    restart: unless-stopped
+    command: ["python3", "/app/server.py"]
+    environment:
+      TZ: America/New_York
+      FX_TOKEN: "fx-6cc5b5a1491644e2"
+      FX_PORT: "8791"
+    volumes:
+      - ./server.py:/app/server.py:ro
+    ports:
+      - "8791:8791"
