@@ -29,7 +29,7 @@ spec:
     image:
       repository: ghcr.io/linuxserver/doublecommander
       pullPolicy: IfNotPresent
-      tag: latest@sha256:5cd0d4e90eb532fa81805917daef5041522b2750cdc198b2e0e290bd109873ed
+      tag: latest@sha256:fa880405be43babdb5d798fce0a4ba12875e9c018af7bf63930ef45ea04206e2
     service:
       main:
         type: ClusterIP
