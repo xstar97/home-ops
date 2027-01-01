@@ -63,4 +63,4 @@ spec:
         mountPath: "${DOWNLOADS_LOCAL}"
     metrics:
       main:
-        enabled: true
+        enabled: false
