@@ -27,11 +27,11 @@ spec:
     image:
       repository: ghcr.io/bigcapitalhq/bigcapital/webapp
       pullPolicy: IfNotPresent
-      tag: v0.25.61@sha256:ebe9186c2c7c7d00c635c8e28b456eb5bd5757875eac908e38b827cd0aa3b86e
+      tag: v0.25.62@sha256:c8c7ccb677dd7cb14dcf9955e1de9bfd3c643b9abc30de45e227db5e6f23fd82
     serverImage:
       repository: ghcr.io/bigcapitalhq/bigcapital/server
       pullPolicy: IfNotPresent
-      tag: v0.25.61@sha256:6b85376dba32c5398ef756c1783cb7a474f8dce56d56ca05ac81cd96a0b1fcb0
+      tag: v0.25.62@sha256:9d93014131f0167e9fed12e1457c94eaf61f9f77ca786e4c9b669911d83d322c
     gotenbergImage:
       repository: gotenberg/gotenberg
       pullPolicy: IfNotPresent
