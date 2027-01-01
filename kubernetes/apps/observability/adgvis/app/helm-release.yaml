@@ -23,7 +23,7 @@ spec:
     image:
       repository: ghcr.io/m00grin/ph-intercept
       pullPolicy: IfNotPresent
-      tag: 1.8.0@sha256:5e6bd0beeec5db0d869bb902233bbe8b679ac1ee69d45efdf8f52333d0668712
+      tag: 2.0.1@sha256:6f7afdba2f6bd909562b44e8644a9be1c9c75386d2934eac17ffe7c17b785f43
     securityContext:
       container:
         readOnlyRootFilesystem: false
