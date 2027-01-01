@@ -20,19 +20,9 @@ spec:
       group: media-downloaders
     global:
       stopAll: false
-    workload:
-      main:
-        podSpec:
-          containers:
-            main:
-              env:
-                SABNZBD__HOST_WHITELIST_ENTRIES: "sabd.${DOMAIN_2}"
-                # SABNZBD__PORT: "{{ .Values.service.main.ports.main.port }}"
-                SABNZBD__VERIFY_XFF_HEADER: "1"
-                SABNZBD__XFF_TRUSTED_HOSTS: "{SVCNET}"
-            exportarr:
-              env:
-                URL: http://sabnzbd.sabnzbd.svc.cluster.local:10097
+    exportarr:
+      # Required for exportarr
+      apiKey: "${SAB_KEY}"    
     ingress:
       main:
         enabled: true
@@ -62,18 +52,15 @@ spec:
             type: restic
             credentials: cf-restic
             dest:
-              enabled: true
+              enabled: false
             src:
-              enabled: true
+              enabled: false
       downloads:
         enabled: true
         type: nfs
         server: ${SCALE_IP}
         path: ${DOWNLOADS_NFS}
         mountPath: "${DOWNLOADS_LOCAL}"
-    exportarr:
-      # Required for exportarr
-      apiKey: "${SAB_KEY}"    
     metrics:
       main:
         enabled: true

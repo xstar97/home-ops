@@ -6,6 +6,6 @@ resources:
   - namespace.yaml
 components:
   # - ../../../../../components/restic
-  - ../../../../../components/backup/credentials
+  # - ../../../../../components/backup/credentials
   - ../../../../../components/notifications/discord
   - ../../../../../components/gatus/service
